@@ -99,7 +99,7 @@
       "taskLayerRegions": "Regions (box + class) — kaō, faces, seals, figures",
       "taskLayersNeedOne": "Keep at least one layer (with both off there is nothing to annotate).",
       "taskClasses": "Region classes",
-      "taskClassesHint": "Set these when the project has more than one kind of region (faces and seals, say). Once set, the attribute field in the editor becomes a set of class buttons — one field cannot hold both a class and a person's name. Leave it empty and the project has a single class, named by the target name under “Change the wording on screen” below.",
+      "taskClassesHint": "Set these when the project has more than one kind of region (faces and seals, say). Once set, the attribute field in the editor becomes a set of class buttons — one field cannot hold both a class and a free-text value. Leave it empty and the project has a single class, named by the target name under “Change the wording on screen” below.",
       "taskClassId": "Value stored in the data",
       "taskClassIdHint": "This is the value used on export and import. Plain ASCII is easiest (face, seal). Match a value already in your imported data and those rows become this class.",
       "taskClassName": "Name shown on screen",
