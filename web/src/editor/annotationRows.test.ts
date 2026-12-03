@@ -31,9 +31,9 @@ describe('toRows（注記の一覧の行）', () => {
     expect(row.label).toBe('（種類未選択）');
   });
 
-  it('文言を渡さないときだけ、従来の「（人物未入力）」に落ちる', () => {
+  it('文言を渡さないときだけ、中立の「（未入力）」に落ちる', () => {
     const [row] = toRows(noChars, [kao()]);
-    expect(row.label).toBe('（人物未入力）');
+    expect(row.label).toBe('（未入力）');
   });
 
   // 人物名を入れた直後に却下理由を押すと「入力が消えた」ように見えていた回帰の防止。

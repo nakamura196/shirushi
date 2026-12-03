@@ -378,7 +378,7 @@ export function openApiSpec(origin: string) {
               name: 'q',
               in: 'query',
               schema: { type: 'string' },
-              description: '1 文字 = 字形検索 / 2 文字以上 = 語句検索 / kind=kao では人物名',
+              description: '1 文字 = 字形検索 / 2 文字以上 = 語句検索 / kind=kao では属性欄の値',
             },
             {
               name: 'kind',
@@ -427,7 +427,7 @@ export function openApiSpec(origin: string) {
             'rejected は却下理由付きで返る = ハードネガティブ。' +
             '文字は `at` (モデルが出した読み) / `ab` (モデルが出した矩形。人が動かした時だけ) を' +
             '`t` / `b` と並べて返す = **モデルの出力と正解の対**。対が無い行では省かれる。' +
-            '領域も同じで `ap` (モデルが出した人物名・クラス) / `ab` を `p` / `b` と並べて返す。' +
+            '領域も同じで `ap` (モデルが出した属性欄の値・クラス) / `ab` を `p` / `b` と並べて返す。' +
             '却下 (草名・影字など) の行でも対は落とさない — なぜ間違えたかが追える。\n\n' +
             '**座標 `b` は `[x1, y1, x2, y2]`、単位は元の画像の画素 (原寸) の整数。** 原点は左上、x は右向き、y は下向き。\n\n' +
             '`nextAfter` が null になるまで、返された値を `after` に渡して続ける。コマはコマ ID の順に返り、' +
@@ -1465,10 +1465,10 @@ export function openApiSpec(origin: string) {
           description: '領域 1 件 (花押・顔・印章など。プロジェクトが定めるタスクの対象)。',
           properties: {
             b: { $ref: '#/components/schemas/ExportBox' },
-            p: { type: 'string', description: '人の最終値の人物名。クラスを定義したプロジェクトでは、クラスの id' },
+            p: { type: 'string', description: '人の最終値の属性欄の値。クラスを定義したプロジェクトでは、クラスの id' },
             st: { type: 'string', enum: ['auto', 'imported', 'fixed', 'rejected'], description: '出所・確認状態 (provenance)' },
             nt: { type: ['string', 'null'], description: '却下の理由 (草名・影字など)。rejected の行にだけ入り、ほかは null' },
-            ap: { type: 'string', description: 'モデル/取り込み元が出した人物名・クラス。対が無い行では省かれる' },
+            ap: { type: 'string', description: 'モデル/取り込み元が出した属性欄の値・クラス。対が無い行では省かれる' },
             ab: { $ref: '#/components/schemas/ExportBox', description: 'モデルが出した矩形。人が動かした時だけ付く' },
             attrs: { type: 'object', additionalProperties: { type: 'string' }, description: '領域ごとの項目 (項目名 → 値。migrations/0026)。何も入っていない領域では省かれる' },
             mv: { type: 'string', enum: ['accept', 'reject', 'uncertain'], description: '生成 AI による再検証の判定。機械と人が食い違った所が学習材料になる' },
@@ -1539,7 +1539,7 @@ export function openApiSpec(origin: string) {
           description:
             '列の値の出どころ。`type` が `field` なら `name`、`constant` なら `value` が要る。' +
             '`type` の種類: field (項目の値。1 件 → 画像 → 史料 → 既定値の順に探す) / constant / blank / ' +
-            'text (字の読み・領域のクラスや人物名) / autoText (機械が出した読み・人物名) / x1 y1 x2 y2 (枠の座標) / width height / ' +
+            'text (字の読み・領域のクラスや属性欄の値) / autoText (機械が出した読み・属性欄の値) / x1 y1 x2 y2 (枠の座標) / width height / ' +
             'score (字のみ) / status / rejectReason (領域のみ) / order (字のみ) / machineVerdict machineConfidence machineReason (領域のみ) / ' +
             'canvasLabel imageUrl canvasId iiifCanvasId sourceTitle canvasLink sourceLink / ' +
             'iiifCrop (枠の IIIF 切り出し URL。IIIF の原寸の画素に換算) / iiifXywh (枠を IIIF の原寸の画素で "x,y,w,h"。x1..y2 は取り込んだ画像の画素) / codepoint (16 進の文字コード) / onyomi kunyomi daikanwa (Unihan に基づく。親字が 1 字のときだけ)。',
@@ -1581,7 +1581,7 @@ export function openApiSpec(origin: string) {
             name: { type: 'string', maxLength: 200 },
             unit: { type: 'string', enum: ['char', 'region'], description: '1 行が表すもの。char = 1 字、region = 1 つの領域' },
             regionClasses: { type: 'array', maxItems: 50, items: { type: 'string' }, description: '`region` のときだけ。このクラスの領域だけを出す。省略はすべて' },
-            skip: { type: 'array', items: { type: 'string', enum: ['rejected', 'empty'] }, description: '行に出さないもの。rejected = 却下したもの、empty = 読み・人物名が空のもの' },
+            skip: { type: 'array', items: { type: 'string', enum: ['rejected', 'empty'] }, description: '行に出さないもの。rejected = 却下したもの、empty = 読み・属性欄の値が空のもの' },
             columns: { type: 'array', minItems: 1, maxItems: 100, items: { $ref: '#/components/schemas/ExportColumn' } },
           },
         },
@@ -1664,7 +1664,7 @@ export function openApiSpec(origin: string) {
           required: ['b'],
           properties: {
             b: bbox,
-            p: { type: 'string', description: '人物名 (差出人)' },
+            p: { type: 'string', description: '属性欄の値 (花押なら人物名)。クラスを定義したプロジェクトでは、クラスの id' },
             pid: { type: 'string', description: '人物典拠 ID' },
             s: { type: 'number' },
             st: provenance,
