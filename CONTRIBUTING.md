@@ -2,6 +2,8 @@
 
 Thank you for your interest in Shirushi. Issues and pull requests are welcome, in English or Japanese.
 
+Everyone taking part is expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+
 ## Reporting a problem
 
 Open an [issue](https://github.com/nakamura196/shirushi/issues) with what you did, what you expected,
