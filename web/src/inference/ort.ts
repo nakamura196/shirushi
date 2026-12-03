@@ -14,7 +14,7 @@ import type * as Ort from "onnxruntime-web";
 export type { Ort };
 export type OrtModule = typeof Ort;
 
-const VERSION = "1.26.0";
+const VERSION = "1.31.1";
 const CDN_DIR = `https://cdn.jsdelivr.net/npm/onnxruntime-web@${VERSION}/dist/`;
 
 let mod: OrtModule | null = null;
