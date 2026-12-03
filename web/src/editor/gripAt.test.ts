@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { BBox } from '@/storage/types';
-import { gripAt } from './CanvasStage';
+import { drawToolGripFor, gripAt } from './CanvasStage';
 
 const box: BBox = [100, 100, 200, 300];
 const h = 10;
@@ -25,5 +25,25 @@ describe('gripAt', () => {
   it('枠の外で角からも離れていれば null を返す', () => {
     expect(gripAt(box, { x: 90, y: 200 }, h)).toBeNull();
     expect(gripAt(box, { x: 150, y: 320 }, h)).toBeNull();
+  });
+});
+
+describe('drawToolGripFor', () => {
+  const inside = gripAt(box, { x: 150, y: 200 }, h);
+  const corner = gripAt(box, { x: 103, y: 96 }, h);
+
+  it('character boxes keep the inside grip (move) and the corners', () => {
+    expect(drawToolGripFor('char', inside)).toMatchObject({ kind: 'inside' });
+    expect(drawToolGripFor('char', corner)).toMatchObject({ kind: 'corner' });
+  });
+
+  it('other boxes keep the corners only, so the inside draws a new box', () => {
+    expect(drawToolGripFor('kao', inside)).toBeNull();
+    expect(drawToolGripFor('note', inside)).toBeNull();
+    expect(drawToolGripFor('kao', corner)).toMatchObject({ kind: 'corner' });
+  });
+
+  it('passes through no grip', () => {
+    expect(drawToolGripFor('char', null)).toBeNull();
   });
 });

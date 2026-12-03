@@ -135,6 +135,15 @@ export type Grip =
  * 点 `p` が矩形 `b` のどこに当たるか。四隅（±`h` の範囲）を内側より優先する。
  * 当たらなければ null。
  */
+/**
+ * Which grips the draw tool keeps for a box of this kind. Character boxes keep the inside
+ * (move); other boxes keep the corners only, so a new box can be drawn inside them.
+ */
+export function drawToolGripFor(kind: 'char' | 'kao' | 'note', grip: Grip | null): Grip | null {
+  if (grip?.kind === 'inside' && kind !== 'char') return null;
+  return grip;
+}
+
 export function gripAt(b: BBox, p: { x: number; y: number }, h: number): Grip | null {
   for (const c of corners(b)) {
     if (Math.abs(p.x - c.x) < h && Math.abs(p.y - c.y) < h) {
@@ -335,9 +344,17 @@ export function CanvasStage(props: Props) {
   }, [poly, closePoly]);
 
   /**
-   * 描く道具のまま、直前に描いた枠を直せるようにする。掴めるのは次の枠だけ:
-   * 道具と同じ種類で選択中（領域を選んだまま文字を描くときは、領域の中でも描ける）、
-   * 見えていて、ロックも読み取り専用でもないもの。それ以外の場所は今までどおり描く。
+   * Lets the draw tool adjust the box that was just drawn, without switching tools.
+   * Only the selected box can be gripped, and only when it has the same kind as the tool
+   * (so drawing a character while a region is selected always draws), is visible,
+   * and is neither locked nor read-only. Everywhere else the tool draws as usual.
+   *
+   * What can be gripped depends on the kind (2026-11-20):
+   * - Character boxes ('char'): the corners resize and the inside moves. Characters never
+   *   nest, so dragging inside the last character to nudge it is safe (requested in #58).
+   * - Other boxes ('kao', 'note'): corners only. Islamic-architecture boxes nest
+   *   (a capital inside a column, muqarnas inside a minaret), and when the inside moved the
+   *   selected box, the inner box could not be drawn. Move these with the select tool.
    */
   const drawToolGrip = (p: { x: number; y: number }): Grip | null => {
     const kind = drawKindOf(tool);
@@ -349,7 +366,7 @@ export function CanvasStage(props: Props) {
     const b = boxOf(selection);
     // 四隅は見えている四角の範囲だけ。選択の道具より狭くする。縦書きでは次の字の
     // 描き始めが直前の枠の左下の角のすぐ近くに来るので、広いと描くつもりが伸縮になる。
-    return b ? gripAt(b, p, HANDLE / view.scale) : null;
+    return drawToolGripFor(kind, b ? gripAt(b, p, HANDLE / view.scale) : null);
   };
 
   /*
