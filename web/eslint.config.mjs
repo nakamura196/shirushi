@@ -7,7 +7,7 @@ import next from 'eslint-config-next';
  * spread it and layer project-specific overrides on top.
  */
 const eslintConfig = [
-  // Generated bundles (`.open-next/**` from `build:cf`, `dist-spa/**` from `spa:build`).
+  // Generated bundles (`.open-next/**` from the removed OpenNext build, `dist-spa/**` from `spa:build`).
   { ignores: ['.next/**', 'out/**', 'build/**', '.open-next/**', 'dist-spa/**'] },
   ...next,
   {
