@@ -135,12 +135,18 @@ Run the same checks as CI before you open a pull request:
 ./scripts/check.zsh --build   # adds a production build
 ```
 
-See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for running the app locally.
+See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for running the app locally,
+and [CONTRIBUTING.md](CONTRIBUTING.md) before you open an issue or a pull request.
 
 ## Acknowledgements
 
 The inference core (`web/src/inference/`) is ported from
 [kuzushiji-web](https://github.com/nakamura196/kuzushiji-web).
+
+## Citation
+
+If you use Shirushi in your research, please cite it.
+The details are in [CITATION.cff](CITATION.cff); GitHub's "Cite this repository" button gives the same in APA and BibTeX.
 
 ## License
 

@@ -125,11 +125,15 @@ editor ができるのは「確認を依頼」まで。承認できるのは rev
 ./scripts/check.zsh --build   # 上に本番ビルドを足す
 ```
 
-手元での起動は [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)。
+手元での起動は [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)。Issue や PR を出す前に [CONTRIBUTING.md](CONTRIBUTING.md) を読むこと。
 
 ## 謝辞
 
 推論コア（`web/src/inference/`）は [kuzushiji-web](https://github.com/nakamura196/kuzushiji-web) からの移植。
+
+## 引用
+
+研究で Shirushi を使った場合は引用してほしい。書誌は [CITATION.cff](CITATION.cff) にある。GitHub の「Cite this repository」から APA と BibTeX の形でも取れる。
 
 ## ライセンス
 
