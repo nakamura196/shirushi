@@ -1,20 +1,6 @@
 import type { NextConfig } from 'next';
 
 import createNextIntlPlugin from 'next-intl/plugin';
-import { initOpenNextCloudflareForDev } from '@opennextjs/cloudflare';
-
-/**
- * `next dev` に Cloudflare のバインディング (D1 = env.DB) を繋ぐ。
- *
- * これが無いと開発サーバでは `getCloudflareContext()` が失敗する。
- * このアプリはストレージ層 (src/storage/index.ts) が必ずそこを通るので、
- * ログインのコールバックを含め、DB に触る画面がすべて 500 になる。
- *
- * ローカルの D1 実体は .wrangler/state 配下に作られる:
- *   npx wrangler d1 migrations apply shiryo-studio --local
- */
-// When TURSO_DATABASE_URL is set the app talks to Turso, so the local D1 binding is not needed.
-if (!process.env.TURSO_DATABASE_URL) initOpenNextCloudflareForDev();
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
 
@@ -55,12 +41,6 @@ const nextConfig: NextConfig = {
     // (../shiryo-studio-<topic>/web) Turbopack が workspace root を
     // 誤推定し、"We couldn't find the Next.js package" でビルドが落ちる。
     root: __dirname,
-  },
-  // Cloudflare 版の組み立て (opennextjs-cloudflare) は、Turso の部品のうち Workers 向けの
-  // `@libsql/isomorphic-ws/web.mjs` を読む。Next.js の写しは Node 向けの node.mjs しか拾わず、
-  // "Could not resolve @libsql/isomorphic-ws" で組み立てが落ちていた (PR #34 以降)。
-  outputFileTracingIncludes: {
-    '/**': ['./node_modules/@libsql/isomorphic-ws/web.*'],
   },
 };
 
