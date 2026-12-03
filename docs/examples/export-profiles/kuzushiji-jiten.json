@@ -253,7 +253,7 @@
     {
       "header": "画像URL",
       "source": {
-        "type": "blank"
+        "type": "iiifCrop"
       }
     }
   ]

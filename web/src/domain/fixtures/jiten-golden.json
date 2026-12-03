@@ -151,7 +151,7 @@
      "",
      "",
      "10",
-     ""
+     "https://iiif.example.org/img/abc/11,20,19,20/full/0/default.jpg"
     ],
     [
      "",
@@ -188,7 +188,7 @@
      "",
      "",
      "10",
-     ""
+     "https://iiif.example.org/img/abc/12,20,18,20/full/0/default.jpg"
     ]
    ]
   },
@@ -316,7 +316,7 @@
      "",
      "",
      "10",
-     ""
+     "https://iiif.example.org/img/abc/11,20,19,20/full/0/default.jpg"
     ],
     [
      "",
@@ -353,7 +353,7 @@
      "",
      "",
      "10",
-     ""
+     "https://iiif.example.org/img/abc/12,20,18,20/full/0/default.jpg"
     ]
    ]
   },
@@ -473,7 +473,7 @@
      "",
      "",
      "10",
-     ""
+     "https://iiif.example.org/img/abc/11,20,19,20/full/0/default.jpg"
     ],
     [
      "",
@@ -510,7 +510,7 @@
      "",
      "",
      "10",
-     ""
+     "https://iiif.example.org/img/abc/12,20,18,20/full/0/default.jpg"
     ]
    ]
   },
@@ -625,7 +625,7 @@
      "",
      "",
      "10",
-     ""
+     "https://iiif.example.org/img/abc/11,20,19,20/full/0/default.jpg"
     ],
     [
      "",
@@ -662,7 +662,7 @@
      "",
      "",
      "10",
-     ""
+     "https://iiif.example.org/img/abc/12,20,18,20/full/0/default.jpg"
     ]
    ]
   },
@@ -782,7 +782,7 @@
      "",
      "",
      "10",
-     ""
+     "https://iiif.example.org/img/abc/11,20,19,20/full/0/default.jpg"
     ],
     [
      "",
@@ -819,7 +819,7 @@
      "",
      "",
      "10",
-     ""
+     "https://iiif.example.org/img/abc/12,20,18,20/full/0/default.jpg"
     ]
    ]
   },
@@ -937,7 +937,7 @@
      "",
      "",
      "10",
-     ""
+     "https://iiif.example.org/img/abc/13,20,17,20/full/0/default.jpg"
     ]
    ]
   },
@@ -1024,7 +1024,7 @@
      "",
      "",
      "",
-     ""
+     "https://iiif.example.org/img/abc/11,20,19,20/full/0/default.jpg"
     ],
     [
      "",
@@ -1061,7 +1061,7 @@
      "",
      "",
      "",
-     ""
+     "https://iiif.example.org/img/abc/12,20,18,20/full/0/default.jpg"
     ],
     [
      "",
@@ -1098,7 +1098,7 @@
      "",
      "",
      "",
-     ""
+     "https://iiif.example.org/img/abc/13,20,17,20/full/0/default.jpg"
     ]
    ]
   }
