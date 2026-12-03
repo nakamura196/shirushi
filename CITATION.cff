@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Shirushi"
+abstract: "A web tool for annotating and proofreading historical document images. AI models that run in the browser propose regions, people check and correct them, and approved results become training data."
+type: software
+authors:
+  - family-names: Nakamura
+    given-names: Satoru
+    orcid: https://orcid.org/0000-0001-8245-7925
+    affiliation: The University of Tokyo
+    website: https://researchmap.jp/nakamura.satoru?lang=en
+version: 0.1.0
+date-released: 2026-12-03
+repository-code: https://github.com/nakamura196/shirushi
+url: https://shirushi.ldas.jp
+license: Apache-2.0
+keywords:
+  - annotation
+  - IIIF
+  - historical documents
+  - kuzushiji
+  - digital humanities
