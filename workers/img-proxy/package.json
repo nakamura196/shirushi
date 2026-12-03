@@ -1,0 +1,19 @@
+{
+  "name": "shiryo-studio-img-proxy",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "lint": "tsc --noEmit",
+    "test": "node --test test/core.test.mjs"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261019.1",
+    "typescript": "6.0.3",
+    "wrangler": "4.152.0"
+  },
+  "overrides": {
+    "undici": ">=7.31.0"
+  }
+}

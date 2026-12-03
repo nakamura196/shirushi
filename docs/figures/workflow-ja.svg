@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 800" width="1800" height="800" font-family="'Hiragino Sans','Noto Sans JP','Yu Gothic',sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#57606a"/></marker></defs>
+<rect width="1800" height="800" fill="#fff"/>
+<text x="50" y="80" font-size="44" font-weight="700" fill="#1f2328">作業の流れ</text>
+<text x="50" y="128" font-size="26" fill="#57606a">機械と生成 AI が下ごしらえをし、確定は専門家が行う</text>
+<rect x="50" y="180" width="370" height="330" rx="16" fill="#fff" stroke="#d0d7de" stroke-width="2"/>
+<text x="78" y="232" font-size="22" font-weight="600" fill="#096fbe">① 検出モデル</text>
+<text x="78" y="288" font-size="34" font-weight="700" fill="#1f2328">機械が拾う</text>
+<text x="78" y="350" font-size="25" fill="#57606a" xml:space="preserve">OCR・物体検出で</text>
+<text x="78" y="390" font-size="25" fill="#57606a" xml:space="preserve">文字や花押の候補に</text>
+<text x="78" y="430" font-size="25" fill="#57606a" xml:space="preserve">枠と読みを付ける</text>
+<line x1="430" y1="345.0" x2="483" y2="345.0" stroke="#57606a" stroke-width="3" marker-end="url(#a)"/>
+<rect x="493" y="180" width="370" height="330" rx="16" fill="#fff" stroke="#d0d7de" stroke-width="2"/>
+<text x="521" y="232" font-size="22" font-weight="600" fill="#096fbe">② 生成 AI</text>
+<text x="521" y="288" font-size="34" font-weight="700" fill="#1f2328">生成 AI が見直す</text>
+<text x="521" y="350" font-size="25" fill="#57606a" xml:space="preserve">画像や翻刻の文脈と</text>
+<text x="521" y="390" font-size="25" fill="#57606a" xml:space="preserve">照らし合わせ、</text>
+<text x="521" y="430" font-size="25" fill="#57606a" xml:space="preserve">誤りの疑いに印を付ける</text>
+<line x1="873" y1="345.0" x2="926" y2="345.0" stroke="#57606a" stroke-width="3" marker-end="url(#a)"/>
+<rect x="936" y="180" width="370" height="330" rx="16" fill="#fff8d6" stroke="#ffcd00" stroke-width="5"/>
+<text x="964" y="232" font-size="22" font-weight="600" fill="#1f2328">③ 専門家</text>
+<text x="964" y="288" font-size="34" font-weight="700" fill="#1f2328">専門家が確かめる</text>
+<text x="964" y="350" font-size="25" fill="#57606a" xml:space="preserve">・怪しいものから順に</text>
+<text x="964" y="390" font-size="25" fill="#57606a" xml:space="preserve">・自信の高いものも</text>
+<text x="964" y="430" font-size="25" fill="#57606a" xml:space="preserve">　一部を抜き取って確認</text>
+<line x1="1316" y1="345.0" x2="1369" y2="345.0" stroke="#57606a" stroke-width="3" marker-end="url(#a)"/>
+<rect x="1379" y="180" width="370" height="330" rx="16" fill="#fff" stroke="#d0d7de" stroke-width="2"/>
+<text x="1407" y="232" font-size="22" font-weight="600" fill="#096fbe">④ 次のモデルへ</text>
+<text x="1407" y="288" font-size="34" font-weight="700" fill="#1f2328">学習に戻す</text>
+<text x="1407" y="350" font-size="25" fill="#57606a" xml:space="preserve">専門家の修正と</text>
+<text x="1407" y="390" font-size="25" fill="#57606a" xml:space="preserve">却下の理由が、</text>
+<text x="1407" y="430" font-size="25" fill="#57606a" xml:space="preserve">次のモデルの学習材料に</text>
+<path d="M1564.0 518 V580 H235.0 V522" fill="none" stroke="#57606a" stroke-width="3" stroke-dasharray="10 8" marker-end="url(#a)"/>
+<rect x="440.0" y="556" width="920" height="48" fill="#fff"/>
+<text x="900.0" y="589" font-size="26" text-anchor="middle" fill="#1f2328">↺ 鍛え直したモデルで、次の史料をまた ① から</text>
+<text x="50" y="700" font-size="26" font-weight="700" fill="#1f2328">確定するのは人。AI の判断や自信度は、見る順番と見る場所を決めるためだけに使い、</text>
+<text x="50" y="742" font-size="26" font-weight="400" fill="#1f2328">自動で承認・却下はしない（自信度が高くても誤りは残るため）。</text>
+</svg>

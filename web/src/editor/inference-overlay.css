@@ -1,0 +1,245 @@
+/* 自動認識の経過の層。画面の操作は下の画像に素通しする */
+.io-root {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  /* 校異源氏・通常ページのデザインと同じ値 (koui-home.css の --k-*) */
+  --io-paper: #ffffff;
+  --io-ink: #1a1a1a;
+  --io-muted: #51607a;
+  --io-line: #e2e8f0;
+  --io-shu: #c0392b;
+  --io-ok: #2e7d5b;
+  --io-pend: #a66a12;
+  --io-serif: 'Noto Serif JP', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+  --io-sans: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', sans-serif;
+}
+.dark .io-root {
+  --io-paper: #0f2132;
+  --io-ink: #e7f3fd;
+  --io-muted: #9fb3c8;
+  --io-line: #1f3650;
+  --io-shu: #f07a62;
+  --io-ok: #6fc49a;
+  --io-pend: #e0a84a;
+}
+.io-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.io-finished .io-canvas,
+.io-finished .io-card {
+  animation: io-out 0.4s ease-in 0.85s forwards;
+}
+@keyframes io-out {
+  to {
+    opacity: 0;
+  }
+}
+
+.io-card {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  width: min(560px, calc(100% - 24px));
+  padding: 10px 14px 12px;
+  border: 1px solid var(--io-line);
+  border-radius: 12px;
+  color: var(--io-ink);
+  background: var(--io-paper);
+  box-shadow: 0 10px 30px -12px rgba(35, 32, 28, 0.55);
+  font-family: var(--io-sans);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.io-steps {
+  display: flex;
+  gap: 4px;
+  margin: 0 0 6px;
+  padding: 0;
+  list-style: none;
+  color: var(--io-muted);
+  font-size: 11px;
+}
+.io-steps li {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.io-steps i {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--io-line);
+}
+.io-steps .io-past {
+  color: var(--io-ok);
+}
+.io-steps .io-past i {
+  background: var(--io-ok);
+}
+.io-steps .io-now {
+  color: var(--io-shu);
+  font-weight: 700;
+}
+.io-steps .io-now i {
+  background: var(--io-shu);
+  animation: io-pulse 1s ease-in-out infinite;
+}
+@keyframes io-pulse {
+  50% {
+    box-shadow: 0 0 0 5px rgba(192, 57, 43, 0.22);
+  }
+}
+
+.io-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: var(--io-serif);
+  font-size: 15.5px;
+  font-weight: 700;
+}
+.io-num {
+  display: inline-flex;
+  flex: none;
+  align-items: baseline;
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.io-num b {
+  color: var(--io-shu);
+  font-family: var(--io-sans);
+  font-size: 17px;
+}
+.io-clock {
+  color: var(--io-muted);
+  font-family: var(--io-sans);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.io-bar {
+  height: 4px;
+  margin-top: 7px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--io-line);
+}
+.io-bar div {
+  height: 100%;
+  border-radius: 2px;
+  background: var(--io-shu);
+  transition: width 0.25s ease-out;
+}
+/* 進み具合の分からない段階。長さに意味を持たせない */
+.io-bar-wait div {
+  width: 30%;
+  animation: io-wait 1.3s ease-in-out infinite alternate;
+}
+@keyframes io-wait {
+  from {
+    margin-left: 0;
+  }
+  to {
+    margin-left: 70%;
+  }
+}
+
+.io-reading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 7px;
+  min-height: 30px;
+}
+.io-ticker {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  justify-content: flex-end;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--io-muted);
+  font-family: var(--io-serif);
+  font-size: 20px;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+.io-ticker-head {
+  color: var(--io-ink);
+  font-size: 26px;
+  font-weight: 700;
+}
+.io-legend {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  color: var(--io-muted);
+  font-size: 11px;
+}
+.io-legend i {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+}
+.io-sure {
+  background: var(--io-ok);
+}
+.io-unsure {
+  margin-left: 6px;
+  background: var(--io-pend);
+}
+
+.io-finished .io-seal {
+  display: grid;
+}
+
+/* できあがりの印。校異の画面の印と同じ動き */
+.io-seal {
+  display: none;
+  position: absolute;
+  right: 14px;
+  top: -44px;
+  width: 58px;
+  height: 58px;
+  place-items: center;
+  border: 2.5px solid var(--io-shu);
+  border-radius: 6px;
+  color: var(--io-shu);
+  background: var(--io-paper);
+  font-family: var(--io-serif);
+  font-size: 18px;
+  font-weight: 700;
+  transform: rotate(-12deg);
+  animation: io-stamp 0.34s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+@keyframes io-stamp {
+  from {
+    opacity: 0;
+    transform: scale(2.2) rotate(-24deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .io-steps .io-now i,
+  .io-seal,
+  .io-bar-wait div {
+    animation: none;
+  }
+  .io-bar-wait div {
+    width: 100%;
+    opacity: 0.4;
+  }
+}

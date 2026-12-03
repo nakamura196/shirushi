@@ -1,0 +1,29 @@
+/* 「これまでの保留」(HoldsList.tsx). Built on the koui home tokens (koui-home.css). */
+.kh-past { --kp-hold: #fdf3d8; --kp-reply: #f6f1e4; }
+.dark .kh-past { --kp-hold: #2e2614; --kp-reply: #1a2533; }
+
+.kp-filter { display: flex; flex-wrap: wrap; gap: 8px; }
+.kp-filter-btn {
+  padding: 8px 16px; border-radius: 999px; border: 1px solid var(--k-line);
+  background: var(--k-paper); color: var(--k-ink); font: inherit; cursor: pointer;
+}
+.kp-filter-btn[aria-pressed='true'] { border-color: var(--k-accent); color: var(--k-accent); font-weight: 700; }
+
+.kp-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.kp-item { padding: 14px 16px; border-radius: 10px; background: var(--kp-hold); display: flex; flex-direction: column; gap: 8px; }
+.kp-item.is-resolved { background: transparent; border: 1px solid var(--k-line); }
+.kp-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+.kp-where { font-family: var(--k-serif); font-weight: 700; }
+.kp-state { font-size: 0.8rem; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--k-shu); color: var(--k-shu); }
+.kp-state.is-resolved { border-color: var(--k-ok); color: var(--k-ok); }
+.kp-open { margin-left: auto; color: var(--k-accent); text-decoration: none; font-size: 0.9rem; }
+.kp-open:hover { text-decoration: underline; }
+.kp-row { font-family: var(--k-serif); font-size: 1.05rem; word-break: break-all; margin: 0; }
+.kp-row-gone { color: var(--k-muted); font-style: italic; font-size: 0.9rem; }
+.kp-msg p { margin: 0; }
+.kp-body { white-space: pre-wrap; word-break: break-all; }
+.kp-meta { color: var(--k-muted); font-size: 0.8rem; margin-top: 2px; }
+.kp-replies { list-style: none; margin: 0 0 0 1.2em; padding: 0 0 0 12px; border-left: 2px solid var(--k-line); display: flex; flex-direction: column; gap: 8px; }
+.kp-resolution { margin: 0; padding: 8px 12px; border-radius: 6px; background: var(--kp-reply); border-left: 3px solid var(--k-ok); }
+
+@media (max-width: 600px) { .kp-open { margin-left: 0; width: 100%; } }

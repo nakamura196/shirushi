@@ -1,0 +1,185 @@
+# 本番 (shirushi.ldas.jp、Worker `shiryo-studio`) への配備。
+#
+# **main の CI が通ったら自動で配備する** (2026-11-15)。手で出し直すときは Actions の
+# 「Deploy」→「Run workflow」。配備するのは SPA 版の 1 Worker (workers/api/wrangler.studio.jsonc):
+#   web で `npm run spa:build` (→ web/dist-spa) → workers/api で `wrangler deploy --config wrangler.studio.jsonc`
+# 画面 (静的ファイル) と API (Hono) が同じ 1 回の deploy で入れ替わる。
+#
+# 要る Secrets (Settings → Secrets and variables → Actions):
+#   CLOUDFLARE_API_TOKEN   … テンプレート「Edit Cloudflare Workers」で作る。アカウントと ldas.jp ゾーンに限る
+#   CLOUDFLARE_ACCOUNT_ID  … ダッシュボード右側の Account ID
+# 未設定のあいだは配備を飛ばして警告だけ出す (CI を赤くしない)。
+#
+# DB のマイグレーションはしない (本番は Turso。migrations/ を流すのは今まで通り手で)。
+# 戻すとき: `npx wrangler rollback <版 ID> --name shiryo-studio` (版 ID はこの実行のログに出る)。
+#
+# Actions は CI と同じく commit SHA で固定する。
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+# 配備は 1 本ずつ。途中で止めると半端な版が残るので、後から来た方は待たせる。
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    # CI が main への push で成功したときだけ (PR の CI では動かさない)。手動は常に動く。
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Secrets があるか
+        id: gate
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::warning::CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID が未設定なので配備しません"
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.gate.outputs.ok == 'true'
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          # CI が通った commit そのものを出す (その後に main が進んでいても混ぜない)
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - if: steps.gate.outputs.ok == 'true'
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            web/package-lock.json
+            workers/api/package-lock.json
+
+      - name: SPA を作る (web/dist-spa)
+        if: steps.gate.outputs.ok == 'true'
+        working-directory: web
+        run: |
+          npm ci
+          npm run spa:build
+
+      # 版の番号 (この commit) を Worker に渡す。Worker は API の全応答に X-Shiryo-Build として付ける
+      # (workers/api/src/app.ts)。下の「保存の入口の版」で照合する。
+      - name: Worker を配備する
+        id: deploy
+        if: steps.gate.outputs.ok == 'true'
+        working-directory: workers/api
+        run: |
+          npm ci
+          build=$(git rev-parse HEAD)
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+          npx wrangler deploy --config wrangler.studio.jsonc --var "SHIRYO_BUILD:$build"
+
+      # 出した直後に、画面と API が応答するかを見る。落ちていたらここで赤くする。
+      # GitHub のランナー (データセンターの IP) からは、Cloudflare のボット対策が
+      # Worker に届く前に 403 を返すことがある (2026-11-15 に実測。手元からは 200)。
+      # その場合は応答に cf-mitigated が付くので、確認できなかったとして警告に留める。
+      - name: 配備後の確認
+        if: steps.gate.outputs.ok == 'true'
+        run: |
+          fail=0
+          for path in / /en /docs/usage /api/ui/session; do
+            hdr=$(mktemp)
+            code=$(curl -s -o /dev/null -D "$hdr" -w '%{http_code}' --retry 3 --retry-delay 5 "https://shirushi.ldas.jp$path")
+            mitigated=$(grep -i '^cf-mitigated:' "$hdr" | tr -d '\r' | cut -d' ' -f2 || true)
+            rm -f "$hdr"
+            echo "$path → $code ${mitigated:+(cf-mitigated: $mitigated)}"
+            if [ "$code" = 200 ]; then
+              :
+            elif [ -n "$mitigated" ]; then
+              echo "::warning::$path は Cloudflare のボット対策で止められ、確認できませんでした"
+            else
+              fail=1
+            fi
+          done
+          if [ "$fail" = 1 ]; then
+            echo "::error::配備後の確認で 200 以外が返りました。戻すなら: npx wrangler rollback --name shiryo-studio"
+            exit 1
+          fi
+
+      # ほかの Worker の経路が、このサイトの道を横取りしていないか (Cloudflare API で設定を直接見る)。
+      # 2026-11-15、ゾーンに残っていた古い Worker (shiryo-studio-api) の経路が /api/w/* を受けていた。
+      # ゾーンの経路は独自ドメインより優先するので、残っていると配備しても古い処理が動く。
+      # 下の HTTP での版の照合は、GitHub のランナーからだとボット対策に止められて確かめられない
+      # (2026-11-15、PR #98 の初回で全部 403)。こちらは HTTP を使わないので止められない。
+      # 要る権限: 配備用トークンの Zone | Workers Routes (テンプレート「Edit Cloudflare Workers」に含まれる)。
+      - name: ゾーンの経路の横取り
+        if: steps.gate.outputs.ok == 'true'
+        env:
+          ZONE: ldas.jp
+          HOSTS: shirushi.ldas.jp anno-studio.ldas.jp shiryo-studio.ldas.jp
+          SCRIPT: shiryo-studio
+        run: |
+          api() { curl -sf --retry 3 --retry-delay 5 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4$1"; }
+          zone_id=$(api "/zones?name=$ZONE" | jq -r '.result[0].id // empty') || true
+          routes=$(api "/zones/$zone_id/workers/routes") || true
+          if [ -z "$zone_id" ] || [ "$(echo "$routes" | jq -r '.success' 2>/dev/null)" != true ]; then
+            echo "::error::ゾーン $ZONE の Workers Routes を読めませんでした。配備用トークンに Zone | Workers Routes の読み取りがあるか確かめてください"
+            exit 1
+          fi
+          echo "$routes" | jq -r '.result[] | "\(.pattern)\t\(.script // "")"' > routes.tsv
+          echo "ゾーン $ZONE の経路: $(wc -l < routes.tsv) 本"
+          fail=0
+          while IFS=$'\t' read -r pattern script; do
+            host_glob=${pattern%%/*}
+            for h in $HOSTS; do
+              # 経路の * はワイルドカード。シェルの glob として照らす (例: *.ldas.jp/* も拾う)
+              # shellcheck disable=SC2053
+              if [[ $h == $host_glob ]] && [ "$script" != "$SCRIPT" ]; then
+                echo "::error::経路 $pattern (Worker: ${script:-なし}) が $h の道を横取りしています。Cloudflare のダッシュボード (ldas.jp → Workers Routes) か API で消してください"
+                fail=1
+              fi
+            done
+          done < routes.tsv
+          [ "$fail" = 0 ] && echo "$HOSTS に、ほかの Worker の経路はありません"
+          exit $fail
+
+      # 保存の入口 (/api/w/v1) が、いま配った版の Worker から返っているか。
+      # 2026-11-15、ゾーンに残っていた古い Worker (shiryo-studio-api) の経路が /api/w/* を横取りし、
+      # 配備しても保存の処理が古いままだった。応答が 200 でも気づけないので、版の番号で照合する。
+      # ログインせずに見る (401 にも版は付く)。新しい版が行き渡るまで、最大 1 分待つ。
+      - name: 保存の入口の版
+        if: steps.gate.outputs.ok == 'true'
+        env:
+          BUILD: ${{ steps.deploy.outputs.build }}
+        run: |
+          fail=0
+          for path in /api/w/v1/me /api/v1/me; do
+            got=""; mitigated=""; code=""; i=0
+            while [ $i -lt 12 ]; do
+              hdr=$(mktemp)
+              code=$(curl -s -o /dev/null -D "$hdr" -w '%{http_code}' "https://shirushi.ldas.jp$path")
+              got=$(grep -i '^x-shiryo-build:' "$hdr" | tr -d '\r' | cut -d' ' -f2 || true)
+              mitigated=$(grep -i '^cf-mitigated:' "$hdr" | tr -d '\r' | cut -d' ' -f2 || true)
+              rm -f "$hdr"
+              if [ "$got" = "$BUILD" ] || [ -n "$mitigated" ]; then break; fi
+              i=$((i+1)); sleep 5
+            done
+            echo "$path → $code 版 ${got:-(無し)} ${mitigated:+(cf-mitigated: $mitigated)}"
+            if [ "$got" = "$BUILD" ]; then
+              :
+            elif [ -n "$mitigated" ]; then
+              echo "::warning::$path は Cloudflare のボット対策で止められ、版を確認できませんでした"
+            else
+              echo "::error::$path が配った版 ($BUILD) と違う版 (${got:-無し}) から返っています。別の Worker の経路 (ゾーンの Workers Routes) が横取りしていないか、wrangler tail で受けている Worker を確かめてください"
+              fail=1
+            fi
+          done
+          exit $fail

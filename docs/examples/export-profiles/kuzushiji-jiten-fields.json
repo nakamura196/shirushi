@@ -1,0 +1,29 @@
+{
+  "source": [
+    { "label": "史料群名" },
+    { "label": "巻／冊名" },
+    { "label": "リポジトリ名" },
+    { "label": "史料区分" },
+    { "label": "架" },
+    { "label": "番" },
+    { "label": "枝番" },
+    { "label": "号" },
+    { "label": "分類" },
+    { "label": "セキュリティ" }
+  ],
+  "canvas": [
+    { "label": "文書名", "required": true },
+    { "label": "差出" },
+    { "label": "宛所" },
+    { "label": "和暦年月日", "hint": "例: 文治元年八月十七日" },
+    { "label": "西暦コード" },
+    { "label": "丁頁" },
+    { "label": "外部リンクURL" }
+  ],
+  "char": [
+    { "label": "区分", "default": "単漢字" },
+    { "label": "語彙" },
+    { "label": "代表フラグ", "type": "flag" },
+    { "label": "備考", "type": "longtext" }
+  ]
+}

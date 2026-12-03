@@ -1,0 +1,24 @@
+{
+  "Studio": {
+    "keys": {
+      "intro": "Keys for calling the API from the CLI or other systems. The plaintext key is shown only once (only its hash is stored). A key cannot mint another key.",
+      "create": "Create",
+      "namePlaceholder": "A name describing its use (e.g. bulk import)",
+      "shownOnce": "This is the only time the key will be shown. Save it in 1Password or similar.",
+      "copy": "Copy",
+      "copied": "Copied",
+      "revoke": "Revoke",
+      "empty": "No API keys yet.",
+      "created": "Created",
+      "lastUsed": "Last used",
+      "never": "never",
+      "docs": "Open the API reference →"
+    },
+    "projectKeys": {
+      "title": "Integration keys",
+      "intro": "Keys that let an external system read this project. They belong to the project, not to a person, so they keep working when the person who issued them leaves. They can only read the export endpoints (including incremental sync) as a viewer; they cannot write.",
+      "namePlaceholder": "Name of the receiving system (e.g. partner database)",
+      "createdBy": "Issued by"
+    }
+  }
+}

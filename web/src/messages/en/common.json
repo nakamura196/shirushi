@@ -1,0 +1,72 @@
+{
+  "Common": {
+    "title": "Shirushi",
+    "description": "Verify and correct annotations on images, by eye",
+    "home": "Home"
+  },
+  "Header": {
+    "en": "English",
+    "ja": "日本語"
+  },
+  "Studio": {
+    "header": {
+      "projects": "Projects",
+      "account": "Account",
+      "logout": "Sign out",
+      "login": "Sign in with Google",
+      "unread": "{n} unread"
+    },
+    "landing": {
+      "publicProjects": "Public projects",
+      "publicProjectsNote": "Anyone can view and search these without signing in.",
+      "lead": "Register image URLs, let in-browser AI propose regions, then people verify and correct them. Each project decides what to look for — characters, kaō, faces, seals, figures.",
+      "start": "Sign in with Google to start",
+      "loginError": "Sign-in failed. Please try again.",
+      "noImageTitle": "Images are never stored",
+      "noImageBody": "Only the image URL, its dimensions and a hash are recorded. Inference runs entirely in the browser, so images are never sent to a server.",
+      "rejectTitle": "Mistakes are kept, not deleted",
+      "rejectBody": "A \"this is not what I'm looking for\" verdict is recorded with its reason. Systematic false positives (e.g. cursive signatures and show-through for kaō) are exactly what a detector needs to learn from.",
+      "trainTitle": "Corrections become training data",
+      "trainBody": "Every edit is recorded with who made it. Human-verified annotations become the ground truth for the next model.",
+      "news": "News",
+      "toProjects": "Go to projects",
+      "usage": "Read the guide",
+      "heroAlt": "A woodblock print with boxes drawn around a figure and its text",
+      "boxChar": "Text",
+      "boxPerson": "Figure",
+      "boxRejected": "Rejected",
+      "legendAuto": "Proposed by the machine",
+      "legendFixed": "Checked by a person",
+      "legendRejected": "Rejected (reason kept)",
+      "credit": "Example image: National Diet Library Digital Collections, “Sanjūrokkasen” (Thirty-six Elegant Selections)",
+      "openLabel": "IIIF manifest URL",
+      "openPlaceholder": "Paste a IIIF manifest URL to open it",
+      "openButton": "Open"
+    },
+    "notfound": {
+      "title": "Page not found",
+      "body": "Please check the URL.",
+      "home": "Go home"
+    },
+    "provenance": {
+      "auto": "auto",
+      "imported": "imported",
+      "fixed": "verified",
+      "rejected": "rejected"
+    },
+    "newsPage": {
+      "title": "News",
+      "all": "All news",
+      "home": "Home",
+      "back": "All news",
+      "more": "Read more",
+      "empty": "No news yet."
+    },
+    "footer": {
+      "site": "This site",
+      "api": "API reference",
+      "related": "Related tools",
+      "kasane": "A IIIF viewer for images and 3D, with side-by-side comparison"
+    }
+  }
+}

@@ -1,0 +1,245 @@
+{
+  "Studio": {
+    "editor": {
+      "back": "Back to source",
+      "breadcrumb": "You are here",
+      "guidelines": "Read guidelines",
+      "detect": "Find characters automatically",
+      "detecting": "Finding characters…",
+      "largeHint": "This image is too large for automatic reading here. Import results from batch processing instead.",
+      "clearAuto": "Delete all machine characters",
+      "clearAutoConfirm": "Delete all {n} machine-generated characters? Characters you corrected and objects stay.\nRight after deleting you can still undo it.",
+      "loadingModel": "Preparing (slow the first time)…",
+      "markDone": "Mark as done",
+      "isDone": "Done",
+      "toolSelect": "Select a box",
+      "toolChar": "Draw character box",
+      "toolKao": "Draw object box",
+      "toolPan": "Move image",
+      "layerChars": "Character boxes",
+      "layerKaos": "Object boxes",
+      "layerLabels": "Readings",
+      "charPanel": "Selected character",
+      "reading": "Reading",
+      "readingKeys": "Enter or Tab moves to the next character. Esc discards what you typed and leaves the field, so V / C / K / H work again.",
+      "candidates": "Suggest readings",
+      "recognizing": "Reading…",
+      "candidatesNote": "Automatic suggestions. Click one to use it.",
+      "deleteBox": "Delete this box",
+      "kaoPanel": "Selected object",
+      "person": "Memo",
+      "personPlaceholder": "e.g. free text",
+      "notKao": "This is not the object (choose a reason)",
+      "rejectNote": "A rejection is kept, not deleted. It helps reduce detection errors.",
+      "deleteEntirely": "Delete the record",
+      "readingOrder": "Characters on this image (reading order)",
+      "lastInference": "Method used for the last automatic detection",
+      "detectKao": "Find objects automatically",
+      "detectingKao": "Finding objects…",
+      "kaoModelDownload": "Preparing object detection",
+      "kaoNote": "Automatic detection can pick up things that are not actually objects. Reject mistakes with “This is not the object”.",
+      "readOnly": "You have view-only access.",
+      "changed": "Someone else updated this image.",
+      "reload": "Reload",
+      "detector": "Material type",
+      "modelDownload": "Preparing automatic detection",
+      "cached": "ready",
+      "kaoDetector": "Looking for",
+      "layerGrid": "Grid",
+      "showCrops": "Show character images",
+      "showReadings": "Readings only",
+      "prevCanvas": "Previous",
+      "nextCanvas": "Next",
+      "groupTool": "On the image:",
+      "groupView": "Show:",
+      "viewMenu": "View",
+      "wholePhoto": "Whole photo (click a box to select it)",
+      "groupAuto": "Automatic:",
+      "countSummary": "{chars} characters · {kaos} objects",
+      "hintSelect": "Click a box to edit its reading or person on the right. Drag a box edge to resize it.",
+      "hintChar": "Drag on the image to draw a box around a character, then type its reading on the right.",
+      "hintKao": "Drag on the image to draw a box around an object, then fill in its fields on the right.",
+      "hintPan": "Drag to move the image. Use the mouse wheel to zoom.",
+      "hintReadOnly": "You have view-only access. Click a box to see its contents.",
+      "howTo": "How to use",
+      "howToSteps": [
+        "Press “Find characters automatically” above to add boxes and readings.",
+        "Click a box to correct its reading here. Press Enter to go to the next character.",
+        "For a missing character, choose “Draw character box” and drag on the image.",
+        "When finished, press “Request review” at the top right."
+      ],
+      "keys": "Keyboard (optional)",
+      "keyRows": [
+        [
+          "Enter",
+          "Confirm reading, go to next"
+        ],
+        [
+          "Tab / Shift+Tab",
+          "Next / previous character"
+        ],
+        [
+          "Delete",
+          "Delete selected box"
+        ],
+        [
+          "V / C / K / H",
+          "Select / character box / object box / move"
+        ],
+        [
+          "F",
+          "Fit whole image"
+        ],
+        [
+          "Wheel",
+          "Zoom"
+        ],
+        [
+          "Shift+drag",
+          "Move image"
+        ],
+        [
+          "Ctrl/Cmd+Z",
+          "Undo"
+        ],
+        [
+          "Ctrl/Cmd+Shift+Z",
+          "Redo"
+        ],
+        [
+          "Arrow keys",
+          "Nudge the selected box by 1px (Shift for 10px)"
+        ],
+        [
+          ", / .",
+          "Previous / next image"
+        ]
+      ],
+      "provenance": {
+        "auto": "Detected automatically (unchecked)",
+        "imported": "Imported (unchecked)",
+        "fixed": "Checked by a person",
+        "rejected": "Judged incorrect"
+      },
+      "confidence": "confidence",
+      "charCount": "{n} characters",
+      "undoStep": "Undo",
+      "redoStep": "Redo",
+      "lockedCannotEdit": "This box is locked. Unlock it in the list before deleting it.",
+      "brightness": "Brightness",
+      "contrast": "Contrast",
+      "invert": "Invert colors",
+      "resetAdjust": "Reset",
+      "annotationListTitle": "Annotation list",
+      "kindAll": "All",
+      "kindChar": "Characters",
+      "kindKao": "Object",
+      "provenanceAll": "All",
+      "annotationListEmpty": "No annotations match this filter.",
+      "hideAnnotation": "Hide this box (this screen only)",
+      "showAnnotation": "Show this box",
+      "lockAnnotation": "Lock this box (prevent moving)",
+      "unlockAnnotation": "Unlock",
+      "annotationListCount": "{n}",
+      "toolRegion": "Draw a box",
+      "layerRegions": "Boxes",
+      "regionPanel": "Selected box",
+      "confirmBox": "Correct",
+      "regionMark": "□",
+      "confirmBoxHint": "Marks this box as checked by a person. You can also press Enter.",
+      "confirmedBox": "Checked",
+      "confirmedBoxHint": "You can still move it or change its type. If it is wrong, reject it below.",
+      "regionClass": "Class",
+      "regionClassHint": "Boxes you draw next get this class.",
+      "regionClassUnknown": "Not one of the configured classes: {value}",
+      "regionClassFree": "Type the class directly (a value outside the list)",
+      "hintRegion": "Drag on the image to draw a box. It gets the class selected under “Class” above.",
+      "notRegion": "This is not {cls} (choose a reason)",
+      "detectAuto": "Find automatically",
+      "detectingAuto": "Searching…",
+      "countCharsOnly": "{chars} characters",
+      "countRegionsOnly": "{kaos} × {obj}",
+      "hintSelectChars": "Click a box to correct its reading on the right. Drag an edge to resize it.",
+      "hintSelectRegions": "Click a box to change its class or name on the right. Drag an edge to resize it.",
+      "layerNames": "Names",
+      "howToStepsRegions": [
+        "Press the detect button above to add boxes automatically (when a detector is available).",
+        "Click a box to check it. If it is right, press “Correct” (or Enter). If not, fix its class or position here.",
+        "To add a missing one, choose the draw tool and drag over the image.",
+        "When you are done, press “Request review” at the top right."
+      ],
+      "regionUnnamed": "(no person recorded)",
+      "regionNoValue": "(no {attr})",
+      "regionNoClass": "(no type chosen)",
+      "rejectUndo": "Press the chosen reason again to undo the rejection.",
+      "rejectUndoAction": "Undo the rejection",
+      "panelResize": "Resize the side panel (drag; double-click to reset)",
+      "wideOn": "Wider image",
+      "wideOff": "Show toolbar",
+      "wideHint": "Hide the site header and toolbar so the image uses the full height (remembered in this browser)",
+      "moreTools": "More",
+      "lessTools": "Fewer",
+      "panelOpen": "Show panel",
+      "panelClose": "Hide panel",
+      "tabList": "List",
+      "tabComments": "Comments",
+      "tabHistory": "History",
+      "tabSource": "Source",
+      "boxHistory": "History of this box",
+      "photoHistory": "History of this image",
+      "allChecked": "Every box on this image has been checked. Look over the whole image for anything missing.",
+      "goNextToCheck": "Next image to check (Enter)",
+      "noMoreToCheck": "No other image in this source is waiting to be checked.",
+      "rejectKeyHint": "Shift + number keys also work.",
+      "regionKeyRows": [
+        [
+          "Enter",
+          "Mark the box correct and go to the next unchecked box (with nothing selected, start from the first unchecked box; when the image is done, go to the next image)"
+        ],
+        [
+          "Tab / Shift+Tab",
+          "Next / previous unchecked box"
+        ],
+        [
+          "Shift + 1–9",
+          "Reject with that reason and go to the next unchecked box"
+        ]
+      ],
+      "overlay": {
+        "stepPrepare": "Prepare",
+        "stepDetect": "Find",
+        "stepRead": "Read",
+        "stepSave": "Save",
+        "image": "Loading the image",
+        "model": "Getting the AI ready",
+        "detectPage": "Looking for characters across the page",
+        "detectTiles": "Looking for characters in {total} sections of the page",
+        "lines": "Tracing the lines of text",
+        "reading": "Reading from the right-hand column",
+        "saving": "Saving the results",
+        "doneRead": "Found and read {n} characters",
+        "doneChars": "Found {n} characters",
+        "doneRegions": "Found {n}",
+        "noneChars": "No characters found",
+        "noneRegions": "Nothing found",
+        "seconds": " s",
+        "seal": "Done",
+        "sealRegions": "Found",
+        "sure": "confident",
+        "unsure": "unsure"
+      }
+    },
+    "detector": {
+      "komonjo": "Documents (komonjo)",
+      "codh": "Books and manuscripts (kotenseki)",
+      "kao": "Kaō",
+      "face": "Faces",
+      "kotenOcr": "NDL Koten OCR (line-by-line transcription)",
+      "ndlLine": "NDL line detector"
+    },
+    "recognizer": {
+      "ft": "Metom (komonjo fine-tuned)",
+      "base": "Metom (original)"
+    }
+  }
+}

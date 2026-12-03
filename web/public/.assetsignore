@@ -1,0 +1,5 @@
+# Files in dist-spa/ that are not uploaded as static assets (wrangler reads this at deploy).
+# Source maps of the bundles: written only for scripts/check-spa-build.mjs (vite.config.ts, sourcemap 'hidden').
+assets/*.map
+# Vite manifest: read only by scripts/build-static-docs.mjs.
+.vite/

@@ -1,0 +1,24 @@
+{
+  "Studio": {
+    "workflow": {
+      "title": "How the work flows",
+      "lead": "Machines and generative AI do the groundwork. Experts make the final call.",
+      "s1Who": "Detection model",
+      "s1Title": "Detect",
+      "s1Body": "OCR and object detection draw boxes and readings for candidate characters and objects.",
+      "s2Who": "Generative AI",
+      "s2Title": "Re-check with AI",
+      "s2Body": "A generative model compares each result with the image and the transcription, and flags likely errors.",
+      "s3Who": "Experts",
+      "s3Title": "Expert review",
+      "s3Body": "Experts start from the most doubtful cases, and also spot-check a sample of the confident ones.",
+      "s4Who": "Next model",
+      "s4Title": "Feed back",
+      "s4Body": "Corrections, and the reasons for rejections, become training data for the next model.",
+      "loop": "The retrained model starts again at step 1 on the next set of documents.",
+      "note": "People make the final call. AI verdicts and confidence scores only decide what to look at first and where; nothing is accepted or rejected automatically, because confident results still contain errors.",
+      "more": "Read more in the guide",
+      "humanSeal": "Human"
+    }
+  }
+}

@@ -1,0 +1,45 @@
+# env / secret files
+.env
+.env.*
+!.env.example
+# 配備設定。ブラウザ側で使う値はビルド時に焼き込まれるので、
+# 秘密ではなく設定としてコミットする。
+!web/.env.production
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+*.kdbx
+credentials.json
+service-account*.json
+gha-creds-*.json
+.npmrc
+
+# ビルド成果物 / 依存
+node_modules/
+dist/
+.wrangler/
+*.tsbuildinfo
+
+# Python
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
+
+# Firebase
+.firebase/
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
+
+# エクスポート結果 (権利保持データを含みうるのでコミットしない)
+/export/
+/dataset/
+
+# editor / OS
+.DS_Store
+.idea/
+.vscode/settings.json

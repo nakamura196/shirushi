@@ -1,0 +1,1065 @@
+/* 校異の確認画面 (KouiClient.tsx)。和紙の地・墨の字・朱の印。.koui の中だけに効く。 */
+.koui {
+  --k-bg: #f7f9fb;
+  --k-paper: #ffffff;
+  --k-ink: #1a1a1a;
+  --k-muted: #51607a;
+  --k-line: #e2e8f0;
+  --k-accent: #096fbe;
+  --k-shu: #c0392b;
+  --k-shu-bg: #fbe9e4;
+  --k-ok: #2e7d5b;
+  --k-ok-bg: #e6f2ea;
+  --k-mark: #fbe7a1;
+  --k-serif: 'Noto Serif JP', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+  background: var(--k-bg);
+  color: var(--k-ink);
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - 3.5rem);
+  overflow: hidden;
+}
+.dark .koui {
+  --k-bg: #0a1622;
+  --k-paper: #0f2132;
+  --k-ink: #e7f3fd;
+  --k-muted: #9fb3c8;
+  --k-line: #1f3650;
+  --k-accent: #6db9f5;
+  --k-shu: #f07a62;
+  --k-shu-bg: #3b221c;
+  --k-ok: #6fc49a;
+  --k-ok-bg: #1d3327;
+  --k-mark: #5c4c12;
+}
+
+/* --- 上の帯 --- */
+.koui .k-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  padding: 8px 16px 6px;
+}
+.koui .k-crumbs { display: flex; flex-direction: column; min-width: 0; }
+.koui .k-back { font-size: 0.75rem; color: var(--k-muted); text-decoration: none; }
+.koui .k-back:hover { color: var(--k-accent); }
+.koui h1 { margin: 0; font-family: var(--k-serif); display: flex; gap: 10px; align-items: baseline; }
+.koui .k-path-row { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.koui .k-path { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.koui .k-sep { font-size: 0.75rem; color: var(--k-muted); }
+/* Reading aids (legend, guidelines) in one small menu next to the breadcrumb */
+.koui .k-refs { position: relative; font-size: 0.75rem; }
+.koui .k-refs > summary { cursor: pointer; color: var(--k-muted); list-style: none; }
+.koui .k-refs > summary::-webkit-details-marker { display: none; }
+.koui .k-refs > summary::after { content: ' ▾'; }
+.koui .k-refs[open] > summary::after { content: ' ▴'; }
+.koui .k-refs > summary:hover { color: var(--k-accent); }
+.koui .k-refs-list {
+  position: absolute; top: calc(100% + 4px); left: 0; z-index: 40;
+  display: flex; flex-direction: column; gap: 4px; white-space: nowrap;
+  padding: 8px 12px; background: var(--k-paper);
+  border: 1px solid var(--k-line); border-radius: 8px; box-shadow: 0 8px 24px rgb(0 0 0 / 0.15);
+}
+.koui .k-refs-list a { color: var(--k-accent); text-decoration: none; padding-block: 2px; }
+.koui .k-page { font-size: 1.5rem; font-weight: 700; }
+.koui .k-progress { flex: 1 1 240px; display: flex; align-items: center; gap: 10px; min-width: 200px; }
+.koui .k-bar { flex: 1; height: 10px; border-radius: 99px; background: var(--k-line); overflow: hidden; }
+.koui .k-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--k-ok), #e5a823 70%, var(--k-shu));
+  background-size: 300px 100%;
+  transition: width 0.45s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.koui .k-num { font-variant-numeric: tabular-nums; font-size: 0.85rem; color: var(--k-muted); white-space: nowrap; }
+.koui .k-num b { font-size: 1.15rem; color: var(--k-ink); }
+.koui .k-session {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #b7791f;
+  background: color-mix(in srgb, #e5a823 18%, transparent);
+  border-radius: 99px;
+  padding: 1px 9px;
+  font-variant-numeric: tabular-nums;
+}
+.koui .k-nav { display: flex; gap: 6px; align-items: center; }
+.koui .k-btn {
+  font-size: 0.82rem;
+  border: 1px solid var(--k-line);
+  background: var(--k-paper);
+  color: var(--k-ink);
+  border-radius: 6px;
+  padding: 4px 10px;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.koui .k-btn:hover { border-color: var(--k-accent); }
+
+
+.koui .k-error {
+  margin: 0 16px 8px;
+  padding: 6px 12px;
+  background: var(--k-shu-bg);
+  color: var(--k-shu);
+  border-radius: 6px;
+  font-size: 0.85rem;
+}
+
+/* --- 本体: 縦書きでは画像を右、行を左（右から左へ読む） --- */
+.koui .k-main {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+  padding: 0 16px;
+}
+.koui .k-image { order: 2; display: flex; flex-direction: column; min-height: 0; }
+.koui .k-rows { order: 1; min-height: 0; overflow: auto; padding: 4px 4px 16px; }
+/* 行の字の大きさ (KouiClient の「字 小/中/大」)。行の中の寸法は em で書き、ここ 1 か所で拡大縮小する。
+   「中」(1) のときは今までの rem の値と同じ大きさになる。 */
+.koui .k-rows { font-size: calc(1rem * var(--k-scale, 1)); }
+
+.koui .k-pane {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--k-paper);
+  border: 1px solid var(--k-line);
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.06);
+}
+/* OpenSeadragon の入れ物 (KouiViewer.tsx)。枠の要素は OpenSeadragon が位置と大きさを決める。 */
+.koui .k-osd { position: absolute; inset: 0; cursor: grab; }
+.koui .k-osd:active { cursor: grabbing; }
+.koui .k-osd.k-hide-boxes .k-box { visibility: hidden; }
+.koui .k-btn-on { background: var(--k-ink); color: var(--k-paper); }
+/* OpenSeadragon's own English error ("Unable to open [object Object]…"); k-osd-fail says it in Japanese */
+.koui .openseadragon-message { display: none; }
+.koui .k-onenav { display: none; }
+.koui .k-osd-fail {
+  position: absolute; inset: auto 8px 8px; padding: 6px 10px; border-radius: 6px;
+  background: var(--k-paper); border: 1px dashed var(--k-shu); color: var(--k-shu); font-size: 0.8rem;
+}
+.koui .k-box {
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+.koui .k-box:hover { border-color: color-mix(in srgb, var(--k-accent) 60%, transparent); }
+.koui .k-box.k-s-ok { background: color-mix(in srgb, var(--k-ok) 10%, transparent); }
+.koui .k-box.k-s-fixed { background: color-mix(in srgb, var(--k-shu) 12%, transparent); }
+.koui .k-box.k-s-deleted { background: color-mix(in srgb, var(--k-muted) 18%, transparent); }
+/* 選んだ行は背景色だけで示す（枠線は字に重なって読みにくいため付けない）。 */
+.koui .k-box.k-on {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--k-shu) 30%, transparent);
+  animation: k-glow 1.6s ease-in-out infinite;
+  z-index: 1;
+}
+@keyframes k-glow {
+  50% { background: color-mix(in srgb, var(--k-shu) 18%, transparent); }
+}
+.koui .k-nobox-note {
+  position: absolute;
+  inset: auto 0 8px;
+  z-index: 2;
+  margin: 8px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: var(--k-paper);
+  border: 1px dashed var(--k-shu);
+  font-size: 0.8em;
+  color: var(--k-shu);
+}
+.koui .k-zoom { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; padding: 6px; font-size: 0.8rem; color: var(--k-muted); }
+.koui .k-zoom-hint { font-size: 0.72rem; }
+
+/* --- 行 --- */
+.koui .k-item { display: contents; }
+.koui .k-group {
+  margin: 10px 2px 6px;
+  font-family: var(--k-serif);
+  font-size: 0.95em;
+  color: var(--k-accent);
+  letter-spacing: 0.1em;
+}
+.koui .k-group::before { content: '【'; }
+.koui .k-group::after { content: '】'; }
+.koui .k-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.6em 2.2em minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: start;
+  /* 行どうし・字と枠の線の間に余裕を持たせる (詰まって見えると言われた、2026-11-20) */
+  margin: 0 0 10px;
+  padding: 14px 16px;
+  background: var(--k-paper);
+  border: 1px solid var(--k-line);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.3s, border-color 0.2s, transform 0.15s, box-shadow 0.2s;
+}
+.koui .k-row:hover { border-color: color-mix(in srgb, var(--k-accent) 50%, var(--k-line)); }
+.koui .k-row.k-sel {
+  border-color: var(--k-shu);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--k-shu) 20%, transparent), 0 6px 18px rgb(0 0 0 / 0.08);
+}
+.koui .k-row.k-s-ok { background: var(--k-ok-bg); }
+.koui .k-row.k-s-fixed { background: var(--k-shu-bg); }
+.koui .k-row.k-s-deleted { background: var(--k-shu-bg); opacity: 0.75; }
+.koui .k-ln { font-family: var(--k-serif); font-size: 1.25em; color: var(--k-accent); line-height: 1.3; }
+.koui .k-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.koui .k-rd { font-family: var(--k-serif); font-size: 1.15em; line-height: 1.55; word-break: break-all; }
+.koui .k-rd b { font-weight: 700; }
+.koui .k-dash { color: var(--k-muted); margin: 0 0.15em; }
+/*
+ * 書き写しを紙面のように描く (KouiClient の Reading)。○｜ は字の左傍、● は右傍 (凡例)。
+ * 左右は論理の向きで書く: 縦書きでは block-end = 左、横書きでは下。
+ * 記号は字の外に出すので、行の間 (line-height) を広く取る。
+ */
+.koui .k-sheet { line-height: 2.7; }
+.koui .k-u { position: relative; display: inline-block; line-height: 1; }
+.koui .k-u-empty { inline-size: 0.5em; }
+.koui .k-side {
+  position: absolute;
+  inset-inline: 0;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+}
+.koui .k-left { inset-block-start: 100%; }
+.koui .k-right { inset-block-end: 100%; flex-direction: column-reverse; }
+.koui .k-bm {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 100%;
+  block-size: 0.45em;
+  font-size: 1em;
+  font-weight: 400;
+}
+.koui .k-bm-ring,
+.koui .k-bm-dot { font-size: 0.42em; block-size: 1.05em; line-height: 1; text-orientation: upright; }
+/* ミセケチの ｜ は、字に沿った線で描く (字形の ｜ は縦書きで横棒に替わるため)。続く字では線がつながる */
+.koui .k-bm-bar::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 20%;
+  border-block-start: 2px solid currentColor;
+}
+.koui .k-bm .k-shu {
+  position: absolute;
+  inset-inline-end: -0.1em;
+  inset-block-start: 100%;
+  font-size: 0.5rem;
+  line-height: 1;
+}
+.koui .k-right .k-bm .k-shu { inset-block-start: auto; inset-block-end: 100%; }
+.koui .k-shu { color: var(--k-shu); font-weight: 400; }
+.koui .k-u.k-shu { font-size: 0.55em; }
+/* 書入の括弧の中も、本文と同じ大きさで出す (2026-11-20。小さいと読みにくかった) */
+.koui .k-note { font-weight: 400; }
+.koui .k-was .k-rd { color: var(--k-muted); font-size: 1em; }
+.koui .k-was :is(.k-u, .k-note, .k-dash).k-chg,
+.koui .k-was-all .k-u { text-decoration: line-through; text-decoration-color: var(--k-shu); text-decoration-thickness: 2px; }
+.koui .k-was .k-chg { color: var(--k-ink); }
+/* 直した後は、変わらない字はふつうの色、新しく入った字だけ朱の下地 (2026-11-29。全体が朱だと、どこを直したか分からなかった) */
+.koui .k-now :is(.k-u, .k-note, .k-dash).k-chg { color: var(--k-shu); background: color-mix(in srgb, var(--k-shu) 16%, transparent); border-radius: 2px; }
+.koui .k-warn { margin: 4px 0 0; padding-inline-start: 1.2em; color: var(--k-shu); font-size: 0.85em; }
+.koui .k-now .k-rd { color: var(--k-ink); }
+.koui .k-ctx { font-family: var(--k-serif); font-size: 0.8em; color: var(--k-muted); }
+.koui .k-ctx mark { background: var(--k-mark); color: inherit; border-radius: 2px; }
+.koui .k-nobox { font-size: 0.7em; color: var(--k-shu); }
+
+.koui .k-acts { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+/* 「合っている」と朱印は行の先頭の同じ大きさの枠に入れ、押しても字の位置が動かないようにする。 */
+.koui .k-slot { display: grid; place-items: center; width: 2.6em; height: 2.6em; }
+.koui .k-ok {
+  /* 大きさは入れ物 (k-slot) に合わせる。自分の font-size (1.3em) が em の基準を変えるため */
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 2px solid var(--k-ok);
+  background: var(--k-paper);
+  color: var(--k-ok);
+  font-size: 1.3em;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.12s, background 0.2s, color 0.2s;
+}
+.koui .k-ok:hover { background: var(--k-ok); color: var(--k-paper); transform: scale(1.08); }
+.koui .k-ok:active { transform: scale(0.92); }
+.koui .k-edit,
+.koui .k-undo {
+  font-size: 0.75em;
+  border: 1px solid var(--k-line);
+  background: var(--k-paper);
+  color: var(--k-ink);
+  border-radius: 5px;
+  padding: 2px 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.koui .k-edit:hover { border-color: var(--k-shu); color: var(--k-shu); }
+.koui .k-undo { color: var(--k-muted); border-style: dashed; }
+.koui .k-drawer-acts .k-undo { font-size: 0.85rem; padding: 6px 12px; border-radius: 6px; }
+
+/* 朱印 */
+.koui .k-stamp {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  border: 2.5px solid var(--k-shu);
+  border-radius: 7px;
+  color: var(--k-shu);
+  font-family: var(--k-serif);
+  font-size: 1.35em;
+  font-weight: 700;
+  transform: rotate(-9deg);
+  opacity: 0.88;
+  writing-mode: horizontal-tb;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--k-shu) 15%, transparent);
+}
+.koui .k-stamp-ok { border-color: var(--k-ok); color: var(--k-ok); }
+.koui .k-stamp-deleted { border-color: var(--k-muted); color: var(--k-muted); }
+.koui .k-stamp.k-pop { animation: k-stamp 0.42s cubic-bezier(0.2, 1.6, 0.4, 1); }
+@keyframes k-stamp {
+  0% { transform: rotate(-30deg) scale(2.4); opacity: 0; }
+  60% { transform: rotate(-6deg) scale(0.9); opacity: 1; }
+  100% { transform: rotate(-9deg) scale(1); }
+}
+
+/* --- 縦書き: 行は右から左へ段を作り、短い行は同じ段に縦に積む（紙面と同じ並び） --- */
+.koui.k-tate .k-rows {
+  writing-mode: vertical-rl;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  overflow-x: auto;
+  overflow-y: hidden;
+  /* 段と段の間 (横) も、同じ段で積んだ行の間 (縦) も 10px 空ける。
+     以前は横が 0 で、隣の行の枠どうしが接していた (margin は物理の向きで下にしか効かない) */
+  gap: 10px;
+  /* 末尾（左）に余白を足し、最後の方の行も右端（紙面の隣）まで寄せられるようにする。 */
+  padding-block-end: calc(100% - 10rem);
+  /* Safari (WebKit) resets the scroll of this vertical-rl list to its start (the right end) on any
+     re-layout inside it (e.g. the ✓ turning into a stamp), so the list jumped back after each check.
+     The list is an orthogonal (vertical-rl) item of the horizontal grid; `contain: size` keeps its size
+     from the grid tracks only (as before) and stops the reset. On iPhone the reset also moved the ✓
+     away from under the finger between touchstart and click, so the tap hit the row and nothing was saved. */
+  contain: size;
+}
+.koui.k-tate .k-row {
+  grid-template-columns: none;
+  grid-template-rows: auto;
+  display: flex;
+  margin: 0;
+  padding: 16px 12px;
+  /* 長い行 (200 字を超えるもの) で、枠の幅が本文より狭く計算され、はみ出た字が隣の行の下に隠れていた (2026-11-29)。
+     縮めずに、高さだけを欄に収める。幅は本文に合わせて広がり、欄は横にスクロールする */
+  flex-shrink: 0;
+  max-inline-size: 100%;
+}
+.koui.k-tate .k-group { margin: 2px 6px; }
+.koui.k-tate .k-rd { font-size: 1.3em; line-height: 2.7; }
+.koui.k-tate .k-ln { text-orientation: upright; }
+/* 縦書きの数字は立てる。2 桁までは 1 字分に横に並べ (縦中横)、3 桁以上は 1 字ずつ立てて積む (2026-11-20) */
+.koui.k-tate .k-tcy, .koui .k-preview .k-tcy { text-combine-upright: all; }
+.koui.k-tate .k-tcy-long, .koui .k-preview .k-tcy-long { text-combine-upright: none; text-orientation: upright; }
+.koui.k-tate .k-acts { flex-direction: row; margin-block-start: 4px; }
+.koui.k-tate .k-slot { writing-mode: horizontal-tb; margin-block-end: 4px; flex: none; }
+.koui.k-tate .k-acts > * { writing-mode: horizontal-tb; }
+.koui.k-tate .k-acts .k-edit { writing-mode: vertical-rl; padding: 8px 2px; }
+
+/* --- 下の案内 --- */
+.koui .k-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  justify-content: center;
+  padding: 6px 16px 8px;
+  font-size: 0.72rem;
+  color: var(--k-muted);
+}
+.koui kbd {
+  font-family: inherit;
+  font-size: 0.7rem;
+  border: 1px solid var(--k-line);
+  border-bottom-width: 2px;
+  background: var(--k-paper);
+  border-radius: 4px;
+  padding: 0 5px;
+  margin-right: 3px;
+}
+
+/* --- 直す引き出し --- */
+.koui .k-drawer {
+  position: fixed;
+  inset: auto 0 var(--k-kb, 0px) 0;
+  z-index: 40;
+  display: flex;
+  justify-content: center;
+  padding: 0 12px 12px;
+  pointer-events: none;
+}
+.koui .k-drawer-in {
+  pointer-events: auto;
+  width: min(54rem, 100%);
+  background: var(--k-paper);
+  border: 1px solid var(--k-line);
+  border-top: 4px solid var(--k-shu);
+  border-radius: 12px;
+  box-shadow: 0 -8px 32px rgb(0 0 0 / 0.18);
+  padding: 14px 16px;
+  display: grid;
+  gap: 10px;
+  animation: k-up 0.22s ease-out;
+}
+@keyframes k-up {
+  from { transform: translateY(24px); opacity: 0; }
+}
+.koui .k-drawer-head { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; font-size: 0.9rem; }
+.koui .k-drawer-was { flex-basis: 100%; color: var(--k-muted); font-size: 0.8rem; }
+.koui .k-drawer-was .k-rd { font-size: 0.95rem; }
+.koui .k-drawer input,
+.koui .k-drawer .k-draft-input {
+  width: 100%;
+  box-sizing: border-box;
+  font-family: var(--k-serif);
+  font-size: 1.3rem;
+  line-height: 1.45;
+  padding: 8px 10px;
+  border: 2px solid var(--k-line);
+  border-radius: 8px;
+  background: var(--k-bg);
+  color: var(--k-ink);
+  resize: none;
+}
+.koui .k-drawer input:focus,
+.koui .k-drawer .k-draft-input:focus { outline: none; border-color: var(--k-shu); }
+/* スマホ専用の引き出し部品。PC 幅では出さない (デグレ防止) */
+.koui .k-drawer-bar,
+.koui .k-drawer-was-m,
+.koui .k-preview-bar,
+.koui .k-drawer-danger,
+.koui .k-pal-move { display: none; }
+/* 入力中の見え方は、横書きの画面でも紙面と同じ縦書きで見せる */
+.koui .k-preview {
+  writing-mode: vertical-rl;
+  block-size: auto;
+  max-block-size: 100%;
+  inline-size: 13em;
+  min-block-size: 3em;
+  padding: 4px 2px;
+  font-size: 1.3rem;
+  overflow-x: auto;
+}
+.koui .k-preview .k-rd { font-size: inherit; }
+.koui .k-pal { display: flex; flex-wrap: wrap; gap: 4px; }
+.koui .k-pal button {
+  font-family: var(--k-serif);
+  font-size: 1.05rem;
+  min-width: 2.4rem;
+  min-height: 2.4rem;
+  padding: 2px 6px;
+  border: 1px solid var(--k-line);
+  background: var(--k-paper);
+  color: var(--k-ink);
+  border-radius: 6px;
+  cursor: pointer;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.1;
+}
+.koui .k-pal button:hover { border-color: var(--k-shu); }
+.koui .k-pal small { font-family: inherit; font-size: 0.58rem; color: var(--k-muted); }
+.koui .k-drawer-acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.koui .k-save {
+  background: var(--k-shu);
+  color: #fff;
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 22px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--k-shu) 60%, #000);
+  transition: transform 0.1s, filter 0.2s;
+}
+.koui .k-save:hover { filter: brightness(1.08); }
+.koui .k-save:active { transform: translateY(2px); box-shadow: none; }
+.koui .k-del {
+  border: 1px solid var(--k-line);
+  background: var(--k-paper);
+  color: var(--k-muted);
+  border-radius: 8px;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+.koui .k-del:hover { color: var(--k-shu); border-color: var(--k-shu); }
+
+/* --- 頁を終えたとき --- */
+.koui .k-celebrate {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  background: rgb(20 16 10 / 0.35);
+  backdrop-filter: blur(2px);
+  overflow: hidden;
+}
+.koui .k-card {
+  position: relative;
+  background: var(--k-paper);
+  border-radius: 16px;
+  padding: 28px 36px;
+  text-align: center;
+  box-shadow: 0 20px 60px rgb(0 0 0 / 0.3);
+  animation: k-card 0.5s cubic-bezier(0.2, 1.4, 0.4, 1);
+  max-width: calc(100vw - 32px);
+}
+@keyframes k-card {
+  from { transform: scale(0.7) translateY(30px); opacity: 0; }
+}
+.koui .k-card h2 { font-family: var(--k-serif); font-size: 1.4rem; margin: 10px 0 4px; }
+.koui .k-card p { margin: 0 0 18px; color: var(--k-muted); font-size: 0.9rem; }
+.koui .k-card-acts { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; }
+.koui .k-card-note { flex-basis: 100%; margin: 0; font-size: 0.9em; opacity: 0.8; text-align: center; }
+.koui .k-bigstamp {
+  display: inline-grid;
+  place-items: center;
+  width: 5.5rem;
+  height: 5.5rem;
+  border: 5px solid var(--k-shu);
+  border-radius: 14px;
+  color: var(--k-shu);
+  font-family: var(--k-serif);
+  font-size: 3rem;
+  font-weight: 700;
+  transform: rotate(-10deg);
+  animation: k-stamp 0.6s 0.2s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+.koui .k-confetti { position: absolute; inset: 0; pointer-events: none; }
+.koui .k-confetti span {
+  position: absolute;
+  top: -12px;
+  width: 9px;
+  height: 14px;
+  border-radius: 2px;
+  animation-name: k-fall;
+  animation-timing-function: cubic-bezier(0.3, 0.2, 0.6, 1);
+  animation-fill-mode: forwards;
+}
+@keyframes k-fall {
+  to { top: 105%; transform: rotate(720deg) translateX(40px); opacity: 0.6; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .koui *, .koui *::before { animation: none !important; transition: none !important; }
+}
+
+/*
+ * 狭い画面 (スマホ、2026-11-15): 画像を上、行を下に積み、**1 画面に収める**。
+ * 以前はページが縦に伸び (390×844 で 1350px)、紙面と行の間をスクロールで行き来していた。
+ * サイトの見出しは globals.css (data-editor-compact) で隠す。進捗は帯の右の小さな数字だけにし、
+ * 応援係・凡例へのリンク・キー操作の案内は出さない (触れるのは指で、キーは無い)。
+ */
+.koui .k-num-m { display: none; }
+.koui .k-narrow-only { display: none; }
+/* スマホの「⋯」メニュー。帯の下に重ねて開く (下の紙面を押し下げない) */
+.koui .k-top { position: relative; z-index: 30; }
+.koui .k-menu {
+  position: absolute;
+  inset: 100% 6px auto auto;
+  min-width: 15rem;
+  padding: 10px 12px;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--k-paper);
+  border: 1px solid var(--k-line);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.15);
+  font-size: 0.85rem;
+}
+.koui .k-menu-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.koui .k-menu-row > span { color: var(--k-muted); }
+.koui .k-seg { display: flex; gap: 4px; }
+.koui .k-seg .k-btn { min-width: 2.75rem; }
+.koui .k-menu-links { display: flex; flex-wrap: wrap; gap: 6px 16px; border-top: 1px solid var(--k-line); padding-top: 8px; }
+.koui .k-menu-links a { color: var(--k-accent); text-decoration: none; padding-block: 4px; }
+.koui .k-menu-build { margin: 0; font-family: ui-monospace, monospace; font-size: 0.75rem; color: var(--k-muted); }
+/* スマホの画面: 幅が狭いか、横向きで高さが 500px 以下 (KouiClient.tsx の SHORT_LANDSCAPE)。
+   横向きのスマホは幅 844px ほどあり、幅だけで分けると PC の画面になって、縦書きの行が 1 字ぶんしか見えなかった */
+@media (max-width: 767.98px), (max-height: 500px) and (orientation: landscape) {
+  .koui { height: 100dvh; }
+  .koui .k-top { flex-wrap: nowrap; gap: 8px; padding: 6px 8px; }
+  .koui .k-crumbs { flex: 1; }
+  .koui .k-crumbs .k-back { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .koui .k-path .k-back:first-child { flex: 0 1 auto; max-width: 45%; }
+  .koui h1 { gap: 6px; min-width: 0; }
+  .koui .k-page { font-size: 1.15rem; white-space: nowrap; }
+  /* ヘッダーを 1 段に (2 段で 66px 使っていた)。現在地と頁を横に並べ、現在地は狭ければ … で切る */
+  .koui .k-top { padding: 3px 8px; }
+  .koui .k-crumbs { flex-direction: row; align-items: center; gap: 6px; }
+  .koui .k-path-row { flex: 0 1 auto; min-width: 0; overflow: hidden; }
+  .koui .k-path .k-back { font-size: 0.75rem; }
+  .koui h1 { flex: none; }
+  .koui .k-page { font-size: 1rem; }
+  .koui .k-nav .k-btn { min-height: 2.25rem; min-width: 2.5rem; padding: 4px 10px; justify-content: center; text-align: center; }
+  .koui .k-progress { display: none; }
+  .koui .k-num-m { display: inline; font-size: 0.8rem; }
+  .koui .k-wide-only { display: none; }
+  .koui .k-narrow-only { display: inline-block; }
+  .koui .k-menu.k-narrow-only { display: flex; }
+  .koui .k-num-m b { font-size: 1rem; }
+  .koui .k-nav { flex: none; gap: 4px; }
+  .koui .k-btn { padding: 6px 10px; }
+  .koui .k-main {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) minmax(0, 50%);
+    gap: 6px;
+    padding: 0 6px 6px;
+  }
+  .koui .k-image { order: 0; }
+  .koui .k-rows { order: 1; }
+  /* 並べ方「左右」(⋯ メニュー)。PC と同じ向き: 縦書きでは画像が右、行が左 */
+  .koui.k-side .k-main { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+  .koui.k-side .k-image { order: 2; }
+  /* 狭い画面では長い説明を出さない (行の中の「画像の位置なし」は残す)。画像が開けない知らせは短く */
+  .koui .k-nobox-note { display: none; }
+  /* 行の出し方「1 行ずつ」: 選んだ行だけを出し、上に前後のボタン */
+  .koui.k-one .k-rows { writing-mode: horizontal-tb; display: flex; flex-direction: column; flex-wrap: nowrap; overflow: hidden; padding-block-end: 4px; }
+  .koui.k-one.k-tate .k-item-cur { writing-mode: horizontal-tb; }
+  .koui.k-one .k-item:not(.k-item-cur) { display: none; }
+  /* 行の枠を欄いっぱいに。書き写しの字は一覧より大きい固定の大きさ (「字の大きさ 小／中／大」で変わる)。
+     行ごとに欄へ合わせて変えると、行を移るたびに大きさが跳ねて読みにくかった */
+  .koui.k-one .k-item-cur { flex: 1; min-height: 0; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
+  .koui.k-one .k-item-cur > .k-group { margin: 0 0 4px; font-size: 0.8rem; flex: none; }
+  .koui.k-one .k-item-cur > .k-row { flex: 1; min-height: 0; width: 100%; box-sizing: border-box; overflow: hidden; }
+  .koui.k-one:not(.k-tate) .k-item-cur > .k-row { overflow-y: auto; }
+  .koui.k-one .k-item-cur .k-rd { font-size: 1.6em; }
+  /* 縦書きでは ✓・番号・「直す…」を右の固定幅列に置き、本文欄だけを内側で横スクロールさせる。
+     contain: size と固定幅列で、iPhone Safari で長い行のときに ✓ 列が押し出されたり本文が消えたりするのを防ぐ */
+  .koui.k-one.k-tate .k-item-cur > .k-row {
+    writing-mode: horizontal-tb; display: grid; grid-template-columns: minmax(0, 1fr) 3.1rem;
+    grid-template-rows: auto auto minmax(0, 1fr) auto; column-gap: 8px; align-items: start;
+    overflow: hidden;
+  }
+  .koui.k-one.k-tate .k-item-cur > .k-row > .k-body {
+    writing-mode: vertical-rl; grid-column: 1; grid-row: 1 / -1;
+    min-width: 0; min-height: 0; width: 100%; height: 100%;
+    overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; contain: size;
+  }
+  .koui.k-one.k-tate .k-item-cur > .k-row > :is(.k-slot, .k-ln, .k-acts) { grid-column: 2; justify-self: center; }
+  .koui.k-one.k-tate .k-item-cur > .k-row > .k-slot { width: 2.75rem; height: 2.75rem; }
+  .koui.k-one.k-tate .k-item-cur > .k-row > .k-acts { grid-row: 4; writing-mode: vertical-rl; }
+  .koui.k-one .k-onenav {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    position: sticky; top: 0; z-index: 1; padding: 4px 0 6px; background: var(--k-bg);
+    font-size: 0.8rem; color: var(--k-muted); writing-mode: horizontal-tb;
+  }
+  /* 前後の段は細く (ボタン 40px の段が 50px 使っていた)。押す幅は横に取る */
+  .koui.k-one .k-onenav { padding: 0 0 4px; }
+  .koui.k-one .k-onenav .k-btn { font-size: 0.8rem; padding: 4px 14px; min-height: 2rem; }
+  /* 縦書きの上下では、行が右から左へ進むので、「次の行」を左端、「前の行」を右端に縦長に置く。
+     上の段が要らなくなり、高さの限られる欄で字に高さを回せる。
+     左右では欄が細く縦に長いので、ボタンは上の細い段のまま (縦長にすると幅を食い、1 行が 2 段に折れた) */
+  .koui.k-one.k-tate:not(.k-side) .k-rows { flex-direction: row; gap: 4px; position: relative; }
+  .koui.k-one.k-tate:not(.k-side) .k-onenav { display: contents; }
+  .koui.k-one.k-tate .k-item-cur { order: 1; min-width: 0; }
+  .koui.k-one.k-tate:not(.k-side) .k-onenav .k-btn {
+    flex: none; align-self: stretch; writing-mode: vertical-rl; text-orientation: upright; min-height: 0;
+    padding: 8px 6px; letter-spacing: 0.1em;
+  }
+  .koui.k-one.k-tate:not(.k-side) .k-one-next { order: 0; }
+  .koui.k-one.k-tate:not(.k-side) .k-one-prev { order: 2; }
+  .koui.k-one.k-tate:not(.k-side) .k-one-count {
+    position: absolute; z-index: 2; left: 50%; bottom: 6px; transform: translateX(-50%);
+    padding: 0 6px; border-radius: 8px; background: var(--k-bg); font-size: 0.72rem;
+  }
+  .koui .k-osd-fail { font-size: 0.75rem; padding: 4px 8px; }
+  /* 行の欄は高さが限られるので、字と枠を少し詰めて 1 行が折れにくくする */
+  .koui.k-tate .k-row { padding: 12px 8px; }
+  .koui .k-row { padding: 10px 12px; margin-block-end: 8px; }
+  /* 横書きの左右では欄が 180px ほどしかなく、✓・番号・「直す」の列に幅を取られて本文の欄が 0 になり、
+     字が 1 字ずつ縦に並んでいた (2026-11-29)。✓・番号・「直す」を上の段に、本文をその下の全幅に置く */
+  .koui.k-side:not(.k-tate) .k-row { grid-template-columns: auto auto minmax(0, 1fr) auto; row-gap: 6px; }
+  .koui.k-side:not(.k-tate) .k-row > .k-body { grid-column: 1 / -1; grid-row: 2; }
+  .koui.k-side:not(.k-tate) .k-row > .k-acts { grid-column: 4; grid-row: 1; flex-direction: row; }
+  .koui.k-tate .k-rows { gap: 8px; }
+  .koui.k-tate .k-row { margin: 0; }
+  .koui.k-tate .k-rd { font-size: 1.1em; line-height: 2.4; }
+  .koui .k-ctx { font-size: 0.7em; }
+  /* 指で押すもの。✓ は 44px 近く、「直す…」は細すぎた (幅 24px) ので幅を取る */
+  .koui .k-slot { width: 2.6em; height: 2.6em; }
+  .koui.k-tate .k-acts .k-edit { padding: 10px 8px; }
+  .koui .k-btn { min-height: 2.5rem; }
+  .koui .k-crumbs .k-back { padding-block: 4px; }
+  .koui.k-tate .k-rows { padding-block-end: 0; }
+  /* 拡大はつまむ操作で足り、枠の出し入れは ⋯ メニューにあるので、ボタンの段ごと出さない */
+  .koui .k-zoom { display: none; }
+  .koui .k-zoom-hint { display: none; }
+  .koui .k-keys { display: none; }
+  /* 直す引き出し (スマホ最適化、2026-11-22):
+     タブで「直す」と「保留・その他」を分け、上端に保存・閉じるを固定。
+     紙面を残すため、パレットは 1 段横スクロール、縦書きプレビューは開閉式にする。 */
+  .koui .k-drawer { padding: 0 4px 4px; }
+  .koui .k-drawer[data-kb='0'] { padding-bottom: max(4px, env(safe-area-inset-bottom)); }
+  .koui .k-drawer-in {
+    max-height: min(68dvh, calc(var(--k-vh, 100dvh) - 8px));
+    overflow-y: auto;
+    padding: 0 10px 10px;
+    gap: 8px;
+    border-top-width: 3px;
+  }
+  .koui .k-drawer-bar {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin: 0 -10px;
+    padding: 6px 8px;
+    background: var(--k-paper);
+    border-bottom: 1px solid var(--k-line);
+  }
+  .koui .k-drawer-tabs {
+    display: flex;
+    gap: 2px;
+    padding: 2px;
+    background: var(--k-bg);
+    border-radius: 8px;
+    border: 1px solid var(--k-line);
+  }
+  .koui .k-drawer-tabs button {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border: 0;
+    background: transparent;
+    color: var(--k-muted);
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 5px 10px;
+    min-height: 2rem;
+    border-radius: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .koui .k-drawer-tabs button.k-tab-on {
+    background: var(--k-paper);
+    color: var(--k-ink);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+  }
+  .koui .k-tab-ln { font-family: var(--k-serif); color: var(--k-accent); }
+  .koui .k-tab-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--k-hold);
+    display: inline-block;
+  }
+  .koui .k-drawer-bar-acts { display: flex; align-items: center; gap: 4px; flex: none; }
+  .koui .k-save-sm { padding: 6px 12px; font-size: 0.85rem; min-height: 2.2rem; box-shadow: none; }
+  .koui .k-close-sm { min-height: 2.2rem; min-width: 2.2rem; padding: 4px 8px; font-size: 0.9rem; }
+  .koui .k-drawer-head,
+  .koui .k-drawer-acts { display: none; }
+  .koui .k-drawer-was-m {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--k-muted);
+    padding: 4px 6px;
+    background: var(--k-bg);
+    border-radius: 6px;
+    word-break: break-all;
+  }
+  .koui .k-drawer-was-m .k-rd { font-size: 0.9rem; line-height: 1.5; }
+  .koui .k-drawer .k-draft-input { font-size: 1.15rem; line-height: 1.5; padding: 8px 10px; }
+  /* 記号パレットを 1 段横スクロールにし、左端に 1 字移動ボタンを固定 */
+  .koui .k-pal {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 4px;
+    padding-bottom: 2px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .koui .k-pal-move {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    display: flex;
+    gap: 3px;
+    padding-right: 4px;
+    background: var(--k-paper);
+    flex: none;
+  }
+  .koui .k-pal button { flex: none; min-width: 2.5rem; min-height: 2.5rem; }
+  .koui .k-pal button.k-pal-nav {
+    background: color-mix(in srgb, var(--k-accent) 12%, var(--k-paper));
+    border-color: color-mix(in srgb, var(--k-accent) 40%, var(--k-line));
+    color: var(--k-accent);
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+  .koui .k-preview-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .koui .k-preview-toggle,
+  .koui .k-was-toggle {
+    border: 1px solid var(--k-line);
+    background: var(--k-bg);
+    color: var(--k-muted);
+    border-radius: 6px;
+    padding: 5px 8px;
+    font: inherit;
+    font-size: 0.78rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .koui .k-preview-warn {
+    color: var(--k-shu);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .koui .k-preview { inline-size: 8em; min-block-size: 2em; }
+  .koui .k-preview:not(.k-preview-open) { display: none; }
+  /* 閉じたときは警告の文も隠す (件数はボタンの「警告 N」に残る)。赤字が入力欄を押し下げて打ちにくかった (2026-11-29) */
+  .koui .k-warn.k-warn-closed { display: none; }
+  /* タブによる表示切り替え (スマホのみ) */
+  .koui .k-drawer.k-tab-edit .k-holdbox { display: none; }
+  .koui .k-drawer.k-tab-hold .k-draft-input,
+  .koui .k-drawer.k-tab-hold .k-drawer-was-m,
+  .koui .k-drawer.k-tab-hold .k-preview-bar,
+  .koui .k-drawer.k-tab-hold .k-preview,
+  .koui .k-drawer.k-tab-hold .k-warn,
+  .koui .k-drawer.k-tab-hold .k-pal { display: none; }
+  .koui .k-drawer-danger {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--k-line);
+  }
+  .koui .k-drawer-danger .k-undo { font-size: 0.85rem; padding: 6px 12px; min-height: 2.4rem; }
+  .koui .k-drawer-danger .k-del { font-size: 0.85rem; padding: 6px 12px; min-height: 2.4rem; color: var(--k-shu); border-color: color-mix(in srgb, var(--k-shu) 45%, var(--k-line)); }
+  .koui .k-del-confirm { display: flex; align-items: center; gap: 6px; font-size: 0.82rem; color: var(--k-shu); font-weight: 600; }
+  .koui .k-del-confirm .k-del-yes { background: var(--k-shu); color: #fff; border-color: var(--k-shu); font-weight: 700; }
+}
+
+/* 他の人が作業中の頁 (migrations/0023) */
+.koui .k-claimed {
+  margin: 0 16px 8px;
+  padding: 10px 14px;
+  background: var(--k-shu-bg);
+  border: 1px solid var(--k-shu);
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+.koui .k-claimed p { margin: 0 0 8px; }
+.koui .k-claimed b { color: var(--k-shu); }
+.koui .k-claimed-acts { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* 保留: 迷った行に理由を付けて残す (comments の「見てほしい」)。山吹色で示し、朱 (直した) と分ける。 */
+.koui { --k-hold: #e5a823; --k-hold-bg: #fdf3d8; --k-hold-ink: #9a6a00; }
+.dark .koui { --k-hold: #d9a03a; --k-hold-bg: #3a2f14; --k-hold-ink: #f0c060; }
+.koui .k-row.k-held { box-shadow: inset 4px 0 0 var(--k-hold); }
+.koui.k-tate .k-row.k-held { box-shadow: inset 0 4px 0 var(--k-hold); }
+.koui .k-hold {
+  display: block; margin: 2px 0 0; padding: 3px 6px; border-radius: 4px;
+  background: var(--k-hold-bg); color: var(--k-ink); font-size: 0.8em; line-height: 1.5; word-break: break-all;
+}
+.koui .k-hold b { color: var(--k-hold-ink); margin-right: 0.3em; }
+.koui .k-hold small { color: var(--k-muted); }
+.koui .k-hold .k-btn { margin-left: 8px; font-size: 0.75em; padding: 2px 8px; }
+.koui .k-holdbox { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+.koui .k-holdbox textarea {
+  width: 100%; padding: 6px 8px; border: 1px solid var(--k-line); border-radius: 6px;
+  background: var(--k-paper); color: var(--k-ink); font: inherit; font-size: 0.9rem; resize: vertical;
+}
+.koui .k-holdbox textarea:focus { outline: none; border-color: var(--k-hold); }
+.koui .k-holdbox-acts { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* --- Cheer buddy (CheerBuddy.tsx): takes the place of the progress bar at the top centre; switchable --- */
+/* Three header columns so the progress / buddy slot sits at the true centre of the screen,
+   whatever the length of the title on the left. On narrow screens the original wrapping flex is kept. */
+@media (min-width: 768px) and (min-height: 500.02px), (min-width: 768px) and (orientation: portrait) {
+  .koui .k-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 34%) minmax(max-content, 1fr); }
+  .koui .k-crumbs { justify-self: start; max-width: 100%; }
+  /* 狭いタブレット (768px) で現在地が 3 段に折れた。1 段のまま、入らなければ … で切る */
+  .koui .k-path-row { overflow: hidden; }
+  .koui .k-refs { flex: none; white-space: nowrap; }
+  .koui .k-path .k-back { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .koui .k-progress { min-width: 0; justify-content: center; }
+  .koui .k-nav { justify-self: end; }
+}
+.koui { --k-buddy-ink: #2b2f3a; }
+.dark .koui { --k-buddy-ink: #4a5266; }
+.koui .k-buddy { flex: 1; min-width: 0; justify-content: center; display: flex; align-items: center; gap: 10px; }
+.koui .k-buddy-body { position: relative; flex: none; }
+.koui .k-buddy-char { display: block; width: 40px; height: 40px; padding: 0; border: 0; background: none; cursor: pointer; }
+.koui .k-buddy-char svg { display: block; width: 100%; height: 100%; }
+.koui .k-buddy-char:focus-visible,
+.koui .k-buddy-menu-btn:focus-visible,
+.koui .k-buddy-restore:focus-visible { outline: 2px solid var(--k-accent); outline-offset: 2px; border-radius: 8px; }
+.koui .k-buddy-menu-btn {
+  position: absolute; top: -6px; right: -12px; width: 18px; height: 18px; line-height: 14px;
+  border-radius: 9px; border: 1px solid var(--k-line); background: var(--k-paper); color: var(--k-muted);
+  font-size: 11px; cursor: pointer; opacity: 0; transition: opacity .15s;
+}
+.koui .k-buddy-body:hover .k-buddy-menu-btn,
+.koui .k-buddy-menu-btn:focus-visible,
+.koui .k-buddy-menu-btn[aria-expanded="true"] { opacity: 1; }
+@media (hover: none) { .koui .k-buddy-menu-btn { opacity: 1; } }
+.koui .k-buddy-menu {
+  position: absolute; top: calc(100% + 6px); left: 0; z-index: 31; min-width: 170px; padding: 4px;
+  display: flex; flex-direction: column; background: var(--k-paper); border: 1px solid var(--k-line);
+  border-radius: 8px; box-shadow: 0 4px 16px rgb(0 0 0 / .15);
+}
+.koui .k-buddy-menu button {
+  display: flex; align-items: center; gap: 8px; padding: 5px 8px; border: 0; border-radius: 6px;
+  background: none; color: var(--k-ink); font: inherit; font-size: .85rem; text-align: left; cursor: pointer;
+}
+.koui .k-buddy-menu button:hover { background: var(--k-bg); }
+.koui .k-buddy-menu button[aria-checked="true"] { font-weight: 700; }
+.koui .k-buddy-menu svg { width: 22px; height: 22px; }
+/* The bubble sits in the same row (no overlay on the rows); it fades in and out without shifting the layout. */
+.koui .k-buddy-bubble {
+  position: relative; flex: 0 1 auto; min-width: 0; margin-left: 6px; padding: 5px 11px;
+  background: var(--k-paper); color: var(--k-ink); border: 1px solid var(--k-line); border-radius: 12px;
+  font-size: .86rem; line-height: 1.45; box-shadow: 0 2px 8px rgb(0 0 0 / .08);
+  font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  transition: border-color .25s, background .25s;
+}
+.koui .k-buddy-bubble b { font-size: 1.05rem; }
+.koui .k-buddy-lv { margin-right: 7px; padding: 0 6px; border-radius: 8px; font-size: .74rem; color: var(--k-muted); border: 1px solid var(--k-line); }
+.koui .k-buddy-rest { color: var(--k-muted); }
+/* A milestone message: a touch of colour so the change is noticed. */
+.koui .k-buddy-bubble.k-said { border-color: var(--k-accent); border-width: 2px; animation: k-buddy-pop .5s ease-out; }
+.koui .k-buddy-fig { display: block; width: 100%; height: 100%; }
+/* A milestone: three clear hops with a wiggle (about 2 s), so it is noticed from the corner of the eye. */
+.koui .k-buddy-fig { transform-origin: 50% 100%; }
+.koui .k-buddy-fig.k-hop { animation: k-buddy-hop 2s ease-out; }
+@keyframes k-buddy-hop {
+  0%, 100% { transform: none; }
+  8%  { transform: translateY(0) scale(1.12, .86); }
+  18% { transform: translateY(-18px) scale(.94, 1.1) rotate(-10deg); }
+  28% { transform: translateY(0) scale(1.1, .9); }
+  40% { transform: translateY(-14px) scale(.96, 1.06) rotate(10deg); }
+  50% { transform: translateY(0) scale(1.08, .92); }
+  62% { transform: translateY(-9px) rotate(-6deg); }
+  72% { transform: none; }
+  80% { transform: rotate(5deg); }
+  88% { transform: rotate(-3deg); }
+}
+@keyframes k-buddy-pop { 0% { transform: scale(.9); } 60% { transform: scale(1.06); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .koui .k-buddy-fig.k-hop, .koui .k-buddy-bubble.k-said { animation: none; }
+}
+.koui .k-buddy-bubble::after {
+  content: ""; position: absolute; left: -7px; top: calc(50% - 6px); width: 12px; height: 12px;
+  background: var(--k-paper); border-left: 1px solid var(--k-line); border-bottom: 1px solid var(--k-line);
+  transform: rotate(45deg);
+}
+.koui .k-buddy-restore {
+  flex: none; width: 24px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; opacity: .55;
+}
+.koui .k-buddy-restore:hover { opacity: 1; }
+.koui .k-buddy-restore svg { width: 100%; height: 100%; }
+
+/* Hold replies: indented under the hold, resolved holds muted */
+.koui .k-hold-thread { display: flex; flex-direction: column; gap: 4px; }
+.koui .k-reply {
+  margin: 0 0 0 18px; padding: 4px 8px; border-left: 3px solid var(--k-hold);
+  font-size: 0.8em; line-height: 1.5; word-break: break-all;
+}
+.koui .k-reply small { color: var(--k-muted); }
+.koui .k-reply-form { display: flex; gap: 6px; margin-left: 18px; flex-wrap: wrap; }
+.koui .k-reply-form textarea, .koui .k-reply-form input[type='text'] {
+  flex: 1 1 200px; font: inherit; font-size: 0.85em; padding: 4px 6px;
+  border: 1px solid var(--k-line, #ccc); border-radius: 4px;
+}
+.koui .k-hold-done { opacity: 0.65; background: transparent; border: 1px dashed var(--k-line, #ccc); }
+.koui .k-hold-resolution { font-size: 0.9em; margin-top: 2px; }
+
+/* スマホの横向き: サイトの見出しを出さず (縦向きは globals.css で同じことをしている)、並べ方はいつも左右 */
+@media (max-height: 500px) and (orientation: landscape) {
+  body:has(.koui[data-editor-compact]) [data-site-header] { display: none; }
+  .koui .k-menu-side { display: none; }
+}
+
+/* iPhone Safari は 16px 未満の入力欄で自動ズームするため、保留・返信欄もスマホでは 1rem (16px) 以上にする。
+   .k-holdbox / .k-reply-form の基本ルールより後ろに置いて確実に上書きする。 */
+@media (max-width: 767.98px), (max-height: 500px) and (orientation: landscape) {
+  .koui .k-holdbox { margin: 2px 0; }
+  .koui .k-holdbox textarea,
+  .koui .k-reply-form textarea,
+  .koui .k-reply-form input[type='text'] { font-size: 1rem; }
+}
+
+/* --- 左右の並べ方では、直す引き出しを行の欄の上にだけ重ねる (2026-11-29) ---
+   紙面 (右の欄) を隠さず、自分で拡大・移動した位置のまま見比べながら直せるようにする。
+   位置と大きさは KouiClient が行の欄の位置から --k-col-* に入れる。PC は欄の下端、スマホは上端に出す */
+.koui .k-drawer.k-drawer-col {
+  left: var(--k-col-l, 0px);
+  right: auto;
+  width: var(--k-col-w, 50vw);
+  padding: 0;
+}
+.koui .k-drawer.k-drawer-col[data-at='bottom'] { top: auto; bottom: var(--k-col-b, 0px); }
+.koui .k-drawer.k-drawer-col[data-at='bottom'] .k-drawer-in { max-height: var(--k-col-h, 80vh); overflow-y: auto; }
+.koui .k-drawer.k-drawer-col[data-at='top'] { top: var(--k-col-t, 0px); bottom: auto; }
+.koui .k-drawer.k-drawer-col[data-at='top'] .k-drawer-in {
+  max-height: min(var(--k-col-h, 80vh), calc(var(--k-vh, 100dvh) - var(--k-col-t, 0px) - 4px));
+  overflow-y: auto;
+  border-top-width: 3px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+}
+/* 欄の幅 (スマホでは 180px ほど) に収める。中身が横にはみ出して保存ボタンが切れていた */
+.koui .k-drawer.k-drawer-col .k-drawer-in { display: flex; flex-direction: column; }
+.koui .k-drawer.k-drawer-col .k-drawer-in > * { flex-shrink: 0; min-width: 0; }
+.koui .k-drawer.k-drawer-col .k-drawer-bar { flex-wrap: wrap; row-gap: 4px; }
+.koui .k-drawer.k-drawer-col .k-drawer-tabs { flex: 1 1 100%; }
+.koui .k-drawer.k-drawer-col .k-drawer-tabs button { flex: 1; justify-content: center; padding-inline: 4px; }
+.koui .k-drawer.k-drawer-col .k-drawer-bar-acts { flex: 1 1 100%; }
+.koui .k-drawer.k-drawer-col .k-drawer-bar-acts .k-save-sm { flex: 1; }
+.koui .k-drawer.k-drawer-col .k-preview-bar { flex-wrap: wrap; gap: 4px; }
+.koui .k-drawer.k-drawer-col .k-preview-toggle,
+.koui .k-drawer.k-drawer-col .k-was-toggle { flex: 1 1 auto; }
+/* PC: 欄に収めると「直しに入れる」が下に隠れるので、下端に留める。縦書きの見え方は少し低く */
+.koui .k-drawer.k-drawer-col[data-at='bottom'] .k-preview { inline-size: 8em; }
+.koui .k-drawer.k-drawer-col[data-at='bottom'] .k-drawer-acts {
+  position: sticky;
+  bottom: -14px;
+  margin: 0 -16px -14px;
+  padding: 10px 16px 14px;
+  background: var(--k-paper);
+  border-top: 1px solid var(--k-line);
+}

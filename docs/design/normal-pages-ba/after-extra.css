@@ -1,0 +1,120 @@
+/* 校異の入口 (koui-home.css) を汎用のページに広げるための差分。実装するときも、この形で足す。 */
+.kh {
+  min-height: 0;
+  --k-muted: #665e53; /* 校異の値より濃くする。小さい字が和紙の上で読みにくいため */
+  --k-go: var(--k-shu);
+  --k-pend: #a66a12;
+  font-family: var(--k-sans);
+  --k-sans: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', sans-serif;
+}
+.dark .kh { --k-muted: #b3a999; --k-pend: #e0a84a; }
+.kh[data-go='blue'] { --k-go: #096fbe; }
+.dark .kh[data-go='blue'] { --k-go: #3ca2f1; }
+.kh .kh-go { background: var(--k-go); box-shadow: 0 4px 14px -6px var(--k-go); cursor: pointer; }
+.dark .kh .kh-go { color: #1c1510; }
+.kh .kh-ring .fill { stroke: var(--k-go); }
+.kh .pend { background: var(--k-pend); }
+.kh-num.is-pend b { color: var(--k-pend); }
+.kh a { cursor: pointer; }
+.kh-go-s { padding: 7px 16px; border: 0; font: inherit; font-weight: 700; color: #fff; border-radius: 999px; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* トップ */
+.kl-hero { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); padding: 28px; gap: 32px; }
+.kl-copy h1 { font-size: 2.4rem; }
+.kl-tag { font-family: var(--k-serif); font-size: 1.15rem; margin-top: 6px; }
+.kl-lead { color: var(--k-muted); margin-top: 12px; line-height: 1.8; font-size: 0.95rem; }
+.kl-fig { display: flex; flex-direction: column; gap: 8px; margin: 0; }
+.kl-demo { position: relative; aspect-ratio: 114 / 169; max-height: 340px; margin-inline: auto; border-radius: 8px; overflow: hidden; box-shadow: 0 8px 22px -14px rgba(50, 35, 15, 0.55); }
+.kl-demo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.kl-box { position: absolute; border: 2px solid; border-radius: 3px; animation: kl-in 0.5s ease-out backwards; }
+.kl-box em { position: absolute; left: -2px; top: -1.35em; padding: 0 5px; font: 700 0.68rem/1.35em var(--k-sans); color: #fff; border-radius: 3px 3px 0 0; }
+.kl-box.auto, .kl-fig i.auto { border-color: #2563eb; }
+.kl-box.auto em { background: #2563eb; }
+.kl-box.fixed, .kl-fig i.fixed { border-color: #16a34a; }
+.kl-box.fixed em { background: #16a34a; top: auto; bottom: -1.35em; border-radius: 0 0 3px 3px; }
+.ks-gal { display: block; margin-top: 4px; text-align: center; font-size: 0.72rem; color: var(--k-accent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.kl-box.rejected, .kl-fig i.rejected { border-color: #dc2626; border-style: dashed; }
+.kl-box.rejected em { background: #dc2626; }
+.kl-box:nth-of-type(2) { animation-delay: 0.25s; }
+.kl-box:nth-of-type(3) { animation-delay: 0.5s; }
+@keyframes kl-in { from { opacity: 0; transform: scale(1.12); } }
+.kl-demo-seal { right: 10px; top: auto; bottom: 10px; background: color-mix(in srgb, var(--k-paper) 72%, transparent); animation-delay: 0.9s; animation-fill-mode: backwards; }
+.kl-fig figcaption { display: flex; flex-wrap: wrap; gap: 4px 14px; justify-content: center; font-size: 0.75rem; color: var(--k-muted); }
+.kl-fig figcaption span { display: inline-flex; align-items: center; gap: 5px; }
+.kl-fig figcaption i { width: 13px; height: 10px; border: 2px solid; border-radius: 2px; display: inline-block; }
+.kl-flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 12px; counter-reset: s; }
+.kl-step { position: relative; background: var(--k-bg); border-radius: 10px; padding: 12px 14px; font-size: 0.85rem; line-height: 1.7; }
+.kl-step + .kl-step::before { content: '→'; position: absolute; left: -12px; top: 50%; width: 12px; text-align: center; transform: translateY(-50%); color: var(--k-muted); font-size: 0.8rem; }
+.kl-step h3 { font-family: var(--k-serif); font-weight: 700; font-size: 1.02rem; margin: 2px 0 4px; }
+.kl-who { font-size: 0.75rem; color: var(--k-muted); }
+.kl-step.is-human { background: color-mix(in srgb, var(--k-shu) 10%, var(--k-paper)); outline: 2px solid var(--k-shu); outline-offset: -2px; }
+.kl-step-seal { background: var(--k-paper); }
+.kl-loop { margin-top: 10px; font-size: 0.85rem; color: var(--k-muted); }
+.kl-promise { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; padding: 6px 4px; }
+.kl-promise h3 { font-family: var(--k-serif); font-weight: 700; font-size: 1.05rem; margin-bottom: 6px; }
+.kl-promise p { font-size: 0.84rem; line-height: 1.8; color: var(--k-muted); }
+.kl-news { display: flex; flex-direction: column; gap: 10px; }
+.kl-news li { display: grid; grid-template-columns: 6.5em 1fr; gap: 12px; }
+.kl-news time { color: var(--k-muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.kl-news p { font-size: 0.82rem; line-height: 1.7; color: var(--k-muted); margin-top: 2px; }
+
+/* プロジェクト一覧 */
+.kp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+.kp-card, .kp-new { height: 100%; background: var(--k-paper); border: 1px solid var(--k-line); border-radius: 14px; }
+.kp-card { display: flex; gap: 12px; padding: 12px; text-decoration: none; color: inherit; transition: transform 0.15s, border-color 0.15s; }
+.kp-card:hover { transform: translateY(-2px); border-color: var(--k-accent); }
+.kp-th { width: 92px; flex: none; border-radius: 8px; overflow: hidden; background: var(--k-bg); }
+.kp-th img { width: 100%; height: 100%; object-fit: cover; filter: sepia(0.15); display: block; }
+.kp-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.kp-top { display: flex; align-items: flex-start; gap: 6px; }
+.kp-title { font-family: var(--k-serif); font-weight: 700; font-size: 1.05rem; flex: 1; min-width: 0; }
+.kp-unread { background: var(--k-shu); color: #fff; font-size: 0.72rem; font-weight: 700; min-width: 1.5em; text-align: center; border-radius: 99px; padding: 1px 6px; }
+.dark .kp-unread { color: #1c1510; }
+.kp-tag { font-size: 0.72rem; border: 1px solid var(--k-line); border-radius: 99px; padding: 0 7px; color: var(--k-muted); }
+.kp-line, .kp-last { font-size: 0.78rem; color: var(--k-muted); }
+.kp-cta { margin-top: auto; align-self: flex-end; color: var(--k-accent); font-size: 0.85rem; font-weight: 700; }
+.kp-new { border-style: dashed; padding: 14px 16px; }
+.kp-new form { display: flex; flex-direction: column; gap: 6px; }
+.kp-new b { font-family: var(--k-serif); }
+.kp-new form > div { display: flex; gap: 8px; margin-top: 6px; }
+.kf-field { flex: 1; min-width: 0; }
+.kf-field input { width: 100%; background: var(--k-paper); color: var(--k-ink); border: 1px solid var(--k-line); border-radius: 8px; padding: 6px 10px; font-size: 0.85rem; }
+.kf-field input::placeholder { color: var(--k-muted); }
+
+/* プロジェクト */
+.kf { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; max-width: 360px; }
+.kc-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.kc { font-size: 0.82rem; padding: 3px 12px; border-radius: 99px; background: var(--k-bg); color: var(--k-ink); text-decoration: none; }
+.kc b { font-variant-numeric: tabular-nums; }
+.kc.is-on { background: var(--k-ink); color: var(--k-paper); }
+.kc.is-zero { opacity: 0.55; }
+.kb-thumbs { grid-template-columns: repeat(auto-fill, minmax(236px, 1fr)); }
+.kb-thumbs a { flex-direction: row; align-items: stretch; gap: 10px; padding: 8px; }
+.kb-th { width: 64px; flex: none; border-radius: 6px; overflow: hidden; background: var(--k-bg); align-self: stretch; }
+.kb-th img { width: 100%; height: 100%; min-height: 72px; object-fit: cover; display: block; filter: sepia(0.15); }
+.kb-body { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 6px; padding-right: 2px; }
+.kb-thumbs .is-done .kh-chap { padding-right: 34px; }
+.kr-parts { flex: 1; min-width: 0; font-size: 0.8rem; color: var(--k-muted); }
+.kh-recent .kh-who { flex: 0 0 auto; }
+.kh-set summary { cursor: pointer; font-family: var(--k-serif); font-weight: 700; }
+.kh-set ul { list-style: none; margin-top: 10px; display: flex; flex-direction: column; gap: 6px; font-size: 0.85rem; color: var(--k-muted); }
+
+/* 史料 */
+.ks-back { font-size: 0.85rem; }
+.ks-pages .is-review a { border-style: solid; border-color: var(--k-pend); }
+.ks-pages a { cursor: pointer; }
+.ks-claim.is-pend { background: var(--k-pend); color: #fff; font-weight: 700; }
+.dark .ks-claim.is-pend { color: #1c1510; }
+.ks-nav a { cursor: pointer; }
+
+@media (max-width: 640px) {
+  .kl-flow, .kl-promise { grid-template-columns: 1fr; }
+  .kl-step + .kl-step::before { display: none; }
+  .kl-hero { padding: 18px; }
+  .kl-copy h1 { font-size: 1.9rem; }
+  .kp-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kl-box, .kl-demo-seal, .kp-card { animation: none; transition: none; }
+}

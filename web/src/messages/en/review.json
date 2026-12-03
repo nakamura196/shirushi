@@ -1,0 +1,102 @@
+{
+  "Studio": {
+    "review": {
+      "status": "Stage",
+      "untouched": "Not started",
+      "in_progress": "In progress",
+      "needs_review": "Needs review",
+      "approved": "Approved",
+      "remaining": "in progress or not started",
+      "checked": "Boxes checked by a person",
+      "checkedFixed": "correct",
+      "checkedRejected": "rejected",
+      "unchecked": "unchecked",
+      "submit": "Request review",
+      "submitHint": "This only flags the image for review. Approval is done by a reviewer.",
+      "withdraw": "Withdraw request",
+      "approve": "Approve",
+      "unapprove": "Send back",
+      "unapproveReason": "Reason for sending back (optional)",
+      "cancel": "Cancel",
+      "approvedBy": "Approved by",
+      "needsReviewCount": "awaiting review",
+      "queue": "Images awaiting review",
+      "queueEmpty": "Nothing is awaiting review.",
+      "notReviewer": "Only reviewers and owners can approve.",
+      "history": "History",
+      "historyEmpty": "Nothing recorded yet.",
+      "more": "Load more",
+      "loading": "Loading…",
+      "changedFrom": "Before",
+      "changedTo": "After",
+      "kindConfirm": {
+        "kao": "confirmed an object",
+        "char": "confirmed a reading"
+      },
+      "contributions": "Contributions",
+      "contribEdits": "Corrections",
+      "contribRejects": "Rejections",
+      "contribReviews": "Reviews",
+      "contribNote": "\"Rejections\" counts detections judged wrong. They shape the training data as much as corrections do, which is why they are counted alongside them.",
+      "periodAll": "All time",
+      "period30": "Last 30 days",
+      "period7": "Last 7 days",
+      "kind": {
+        "char": {
+          "add": "added a character",
+          "edit": "edited a reading",
+          "move": "moved a box",
+          "attrs": "edited character fields",
+          "delete": "deleted a character"
+        },
+        "kao": {
+          "add": "added an object",
+          "edit": "edited an object",
+          "reject": "rejected an object",
+          "attrs": "edited region fields",
+          "delete": "deleted an object"
+        },
+        "note": {
+          "add": "added a note",
+          "edit": "edited a note",
+          "delete": "deleted a note"
+        },
+        "canvas": {
+          "infer": "ran inference",
+          "status": "changed the stage",
+          "import": "bulk imported",
+          "submit": "requested review",
+          "approve": "approved",
+          "unapprove": "sent back",
+          "snapshot": "kept a restore point",
+          "restore": "restored from a point",
+          "clear": "cleared machine characters"
+        }
+      },
+      "level": "Level",
+      "levelNote": "Level is the log of your approved corrections and rejections. Marking something fixed yourself does not raise it. Rejections count the same as corrections.",
+      "badges": "Badges",
+      "badge": {
+        "firstReject": "First rejection",
+        "rejects25": "25 rejections",
+        "firstReview": "First review",
+        "reviews50": "50 reviews",
+        "kao100": "100 objects",
+        "approved100": "100 approved"
+      },
+      "undo": "Undo this automatic detection",
+      "undoHint": "You can go back to the state before automatic detection.",
+      "undoUnavailable": "No restore point was kept for this image, so it cannot be reverted (too many annotations).",
+      "dismiss": "Dismiss",
+      "snapshots": "Go back to an earlier state",
+      "snapshotsEmpty": "Nothing to go back to yet. The state is recorded just before automatic detection or a bulk import.",
+      "snapshotBlank": "empty (nothing annotated)",
+      "restore": "Restore to this",
+      "restoreConfirm": "Restore to this point? All current annotations will be replaced.",
+      "restoredAt": "taken",
+      "help": "Help requested",
+      "helpEmpty": "No open requests.",
+      "verifiedProgress": "{n}/{total} decided"
+    }
+  }
+}

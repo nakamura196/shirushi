@@ -1,0 +1,59 @@
+# 依存の脆弱性を週次で見る。
+#
+# CI (ci.yml) は変更を入れた時にしか回らないが、**脆弱性は自分が何もしなくても
+# 増える** (新しい advisory が既存の依存に付く)。Dependabot が PR を出せない
+# 孫依存もあるので、定期的に見る口を別に持つ。
+#
+# **落とすのは本番に載る依存だけ** (`--omit=dev`)。dev 側には直せないものが残っている:
+# brace-expansion の DoS (GHSA-mh99-v99m-4gvg) は 1.x / 2.x 系に修正版が無く、v5 は
+# CJS の export の形が変わっていて minimatch@3 (eslint 経由) が動かない。入口は自分の
+# 設定由来の glob パターンなので受け入れている (docs/TODO.md §H)。
+# 全体の状況も見えるように、dev 込みの結果は落とさずに出す。
+#
+# 落ちたら package.json の overrides で孫依存を直接 pin する
+# (Dependabot は直接依存にしかバージョンを提案できない)。
+name: audit
+
+on:
+  schedule:
+    - cron: '0 0 * * 1' # 毎週月曜 09:00 JST
+  workflow_dispatch:
+
+jobs:
+  npm:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci --ignore-scripts
+      - name: 本番に載る依存 (これが赤なら対処する)
+        run: npm audit --omit=dev --audit-level=high
+      - name: dev 込みの全体 (参考。落とさない)
+        run: npm audit --audit-level=high
+        continue-on-error: true
+
+  # 画像 CORS プロキシ。**この Worker は実行時の依存を持たない** (wrangler だけが
+  # 開発用に入る) ので、`--omit=dev` では常に空になり、意味のある確認にならない。
+  # dev 込みで high を落とす扱いにする。2026-09-17 に wrangler の孫依存
+  # (miniflare / undici / sharp) で high が 4 件たまっていたのを、誰も見ていなかった。
+  img-proxy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: workers/img-proxy
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: workers/img-proxy/package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npm audit --audit-level=high

@@ -1,0 +1,327 @@
+/*
+ * 校異以外のページ (トップ・プロジェクト一覧・プロジェクト・史料) の見た目。
+ * 校異の入口 (koui-home.css) の和紙・墨・朱をそのまま使い、汎用ページ向けの差分だけをここに置く。
+ * 設計の元は docs/design/normal-pages-ba/ (build.py と after-extra.css)。
+ *
+ * .kh を変える指定は `.kh.kh-gen` の下だけに効かせる (校異の画面は .kh のまま変わらない)。
+ * クラスを 2 つ重ねているのは、koui-home.css との読み込みの順に左右されないため。
+ * 色は koui-home.css の変数 (--k-*) だけを使う。ダークは既存の `.dark` で効く。
+ */
+.kh.kh-gen {
+  --k-muted: #51607a;
+  --k-go: #096fbe; /* UTokyo Blue (same as Kasane / Awase); --k-shu stays for seals and rejections */
+  --k-pend: #a66a12;
+  --k-sans: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', sans-serif;
+  font-family: var(--k-sans);
+}
+.dark .kh.kh-gen { --k-muted: #9fb3c8; --k-pend: #e0a84a; --k-go: #6db9f5; }
+.kh-gen .kh-go { background: var(--k-go); box-shadow: 0 4px 14px -6px var(--k-go); cursor: pointer; }
+.dark .kh-gen .kh-go { color: #0a1622; }
+.kh-gen .kh-go-done { background: var(--k-ok); box-shadow: none; }
+.kh-gen .kh-ring .fill { stroke: var(--k-go); }
+.kh-gen .pend { background: var(--k-pend); }
+.kh-gen .kh-num.is-pend b { color: var(--k-pend); }
+.kh-gen a { cursor: pointer; }
+.kh-gen .kh-go-s { padding: 7px 16px; border: 0; font: inherit; font-weight: 700; color: #fff; border-radius: 999px; }
+.dark .kh-gen .kh-go-s { color: #0a1622; }
+.kh-gen .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* トップ */
+.kl-tag { font-family: var(--k-serif); font-size: 1.15rem; margin-top: 6px; }
+.kl-lead { color: var(--k-muted); margin-top: 12px; line-height: 1.8; font-size: 0.95rem; }
+.kl-fig { display: flex; flex-direction: column; gap: 8px; margin: 0; }
+.kl-demo { position: relative; aspect-ratio: 114 / 169; max-height: 340px; margin-inline: auto; border-radius: 8px; overflow: hidden; box-shadow: 0 8px 22px -14px rgba(50, 35, 15, 0.55); }
+.kl-demo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.kl-box { position: absolute; border: 2px solid; border-radius: 3px; animation: kl-in 0.5s ease-out backwards; }
+.kl-box em { position: absolute; left: -2px; top: -1.35em; padding: 0 5px; font: 700 0.68rem/1.35em var(--k-sans); color: #fff; border-radius: 3px 3px 0 0; }
+.kl-box.auto, .kl-fig i.auto { border-color: #2563eb; }
+.kl-box.auto em { background: #2563eb; }
+.kl-box.is-fixed, .kl-fig i.is-fixed { border-color: #16a34a; }
+.kl-box.is-fixed em { background: #16a34a; top: auto; bottom: -1.35em; border-radius: 0 0 3px 3px; }
+.ks-gal { display: block; margin-top: 4px; text-align: center; font-size: 0.72rem; color: var(--k-accent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.kl-box.rejected, .kl-fig i.rejected { border-color: #dc2626; border-style: dashed; }
+.kl-box.rejected em { background: #dc2626; }
+.kl-box:nth-of-type(2) { animation-delay: 0.25s; }
+.kl-box:nth-of-type(3) { animation-delay: 0.5s; }
+@keyframes kl-in { from { opacity: 0; transform: scale(1.12); } }
+.kl-demo-seal { right: 10px; top: auto; bottom: 10px; background: color-mix(in srgb, var(--k-paper) 72%, transparent); animation-delay: 0.9s; animation-fill-mode: backwards; }
+.kl-fig figcaption { display: flex; flex-wrap: wrap; gap: 4px 14px; justify-content: center; font-size: 0.75rem; color: var(--k-muted); }
+.kl-fig figcaption span { display: inline-flex; align-items: center; gap: 5px; }
+.kl-fig figcaption i { width: 13px; height: 10px; border: 2px solid; border-radius: 2px; display: inline-block; }
+.kl-flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 12px; counter-reset: s; }
+.kl-step { position: relative; background: var(--k-bg); border-radius: 10px; padding: 12px 14px; font-size: 0.85rem; line-height: 1.7; }
+.kl-step + .kl-step::before { content: '→'; position: absolute; left: -12px; top: 50%; width: 12px; text-align: center; transform: translateY(-50%); color: var(--k-muted); font-size: 0.8rem; }
+.kl-step h3 { font-family: var(--k-serif); font-weight: 700; font-size: 1.02rem; margin: 2px 0 4px; }
+.kl-who { font-size: 0.75rem; color: var(--k-muted); }
+.kl-step.is-human { background: color-mix(in srgb, var(--k-shu) 10%, var(--k-paper)); outline: 2px solid var(--k-shu); outline-offset: -2px; }
+.kl-step-seal { background: var(--k-paper); }
+.kl-loop { margin-top: 10px; font-size: 0.85rem; color: var(--k-muted); }
+.kl-promise { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; padding: 6px 4px; }
+.kl-promise h3 { font-family: var(--k-serif); font-weight: 700; font-size: 1.05rem; margin-bottom: 6px; }
+.kl-promise p { font-size: 0.84rem; line-height: 1.8; color: var(--k-muted); }
+
+/* Notices: the top page (latest few), /news (all) and /news/<id> (one). One list style for both lists. */
+.kn-list { background: var(--k-paper); border: 1px solid var(--k-line); border-radius: 16px; overflow: hidden; }
+.kn-list > li + li { border-top: 1px solid var(--k-line); }
+.kh-gen .kn-item { display: grid; grid-template-columns: 7em minmax(0, 1fr); gap: 4px 20px; padding: 16px 22px; color: inherit; text-decoration: none; transition: background 0.15s; }
+.kh-gen .kn-item:hover { background: color-mix(in srgb, var(--k-accent) 6%, var(--k-paper)); }
+.kn-item time { grid-row: span 2; padding-top: 2px; color: var(--k-muted); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.kn-item b { font-size: 1.02rem; line-height: 1.5; }
+.kn-item:hover b { color: var(--k-accent); }
+.kn-excerpt { grid-column: 2; font-size: 0.9rem; line-height: 1.7; color: var(--k-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.kl-sec-more { margin-left: auto; font-size: 0.92rem; }
+.kn-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; }
+.kn-back { margin-block: 0; font-size: 0.92rem; }
+.kh-gen .kn-article { padding: 36px 44px 40px; }
+.kn-article > time { color: var(--k-muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.kh-gen .kn-article h1 { font-size: 1.7rem; line-height: 1.45; margin: 4px 0 20px; }
+.kn-more { margin-top: 20px; }
+.kn-nav { display: flex; justify-content: space-between; gap: 16px; font-size: 0.92rem; }
+@media (max-width: 560px) {
+  .kh-gen .kn-item { grid-template-columns: minmax(0, 1fr); }
+  .kn-item time { grid-row: auto; }
+  .kn-excerpt { grid-column: 1; }
+  .kh-gen .kn-article { padding: 20px 18px 24px; }
+}
+
+/* プロジェクト一覧 */
+.kp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
+.kp-card, .kp-new { height: 100%; background: var(--k-paper); border: 1px solid var(--k-line); border-radius: 16px; }
+.kp-card { display: flex; flex-direction: column; gap: 14px; padding: 14px 14px 18px; text-decoration: none; color: inherit; transition: transform 0.15s, border-color 0.15s; }
+.kp-card:hover { transform: translateY(-2px); border-color: var(--k-accent); }
+.kp-th { width: 100%; height: 160px; flex: none; border-radius: 10px; overflow: hidden; background: var(--k-bg); }
+.kp-th img { width: 100%; height: 100%; box-sizing: border-box; padding: 6px; object-fit: contain; filter: sepia(0.15); display: block; }
+.kp-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; padding-inline: 6px; }
+.kp-top { display: flex; align-items: flex-start; gap: 6px; }
+.kp-title { font-family: var(--k-serif); font-weight: 700; font-size: 1.15rem; line-height: 1.4; flex: 1; min-width: 0; }
+.kp-unread { background: var(--k-shu); color: #fff; font-size: 0.78rem; font-weight: 700; min-width: 1.5em; text-align: center; border-radius: 99px; padding: 1px 6px; }
+.dark .kp-unread { color: #0a1622; }
+.kp-tag { font-size: 0.78rem; border: 1px solid var(--k-line); border-radius: 99px; padding: 1px 9px; color: var(--k-muted); }
+.kp-line, .kp-last { font-size: 0.85rem; line-height: 1.6; color: var(--k-muted); }
+.kp-cta { margin-top: auto; align-self: flex-end; color: var(--k-accent); font-size: 0.92rem; font-weight: 700; }
+.kp-new { border-style: dashed; padding: 20px 22px; }
+.kp-new form { display: flex; flex-direction: column; gap: 8px; }
+.kp-new b { font-family: var(--k-serif); }
+.kp-new form > div { display: flex; gap: 10px; margin-top: 8px; }
+.kf-field { flex: 1; min-width: 0; }
+.kf-field input { width: 100%; height: 42px; background: var(--k-paper); color: var(--k-ink); border: 1px solid var(--k-line); border-radius: 10px; padding: 0 14px; font-size: 0.95rem; }
+.kf-field input:focus, .kh-gen .kf-select:focus { outline: 2px solid color-mix(in srgb, var(--k-accent) 45%, transparent); outline-offset: 1px; border-color: var(--k-accent); }
+.kf-field input::placeholder { color: var(--k-muted); }
+
+/* プロジェクト */
+.kf { display: flex; flex-wrap: wrap; gap: 10px 12px; margin-top: 14px; max-width: 360px; }
+.kc-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.kc { font-size: 0.88rem; padding: 6px 16px; border-radius: 99px; background: var(--k-bg); color: var(--k-ink); text-decoration: none; }
+.kc b { font-variant-numeric: tabular-nums; }
+.kc.is-on { background: var(--k-ink); color: var(--k-paper); }
+.kc.is-zero { opacity: 0.55; }
+.kb-thumbs { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.kb-thumbs a { flex-direction: row; align-items: stretch; gap: 14px; padding: 10px; }
+.kb-th { width: 68px; flex: none; border-radius: 6px; overflow: hidden; background: var(--k-bg); align-self: stretch; }
+.kb-th img { width: 100%; height: 100%; min-height: 72px; box-sizing: border-box; padding: 4px; object-fit: contain; display: block; filter: sepia(0.15); }
+.kb-body { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 6px; padding-right: 2px; }
+.kb-thumbs .is-done .kh-chap { padding-right: 34px; }
+.kr-parts { flex: 1; min-width: 0; font-size: 0.85rem; color: var(--k-muted); }
+.kh-gen .kh-recent .kh-who { flex: 0 0 auto; }
+.kh-set summary { cursor: pointer; font-family: var(--k-serif); font-weight: 700; }
+.kh-set ul { list-style: none; margin-top: 14px; display: flex; flex-direction: column; gap: 8px; font-size: 0.92rem; color: var(--k-muted); }
+
+/* 史料 */
+.kh-gen .ks-back { font-size: 0.92rem; }
+.kh-gen .ks-pages .is-review a { border-style: solid; border-color: var(--k-pend); }
+.kh-gen .ks-pages a { cursor: pointer; }
+.kh-gen .ks-claim.is-pend { background: var(--k-pend); color: #fff; font-weight: 700; }
+.dark .kh-gen .ks-claim.is-pend { color: #0a1622; }
+.kh-gen .ks-nav a { cursor: pointer; }
+
+@media (max-width: 640px) {
+  .kl-flow, .kl-promise { grid-template-columns: 1fr; }
+  .kl-step + .kl-step::before { display: none; }
+  .kp-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kl-box, .kl-demo-seal, .kp-card { animation: none; transition: none; }
+}
+
+/* ---- 実装で足した分 (モックには無い、実際の機能のための指定) ---- */
+
+/* トップ */
+.kh-gen .kl-error { margin-top: 16px; padding: 12px 16px; border: 1px solid var(--k-shu); border-radius: 10px; color: var(--k-shu); font-size: 0.92rem; }
+.kh-gen .kl-credit { font-size: 0.68rem; color: var(--k-muted); text-align: center; line-height: 1.5; }
+.kh-gen .kl-step-seal { width: auto; min-width: 34px; padding: 0 6px; font-size: 0.8rem; white-space: nowrap; }
+.kh-gen .kl-after { margin-top: 12px; font-size: 0.85rem; color: var(--k-muted); line-height: 1.7; }
+.kh-gen .kl-pub li { display: block; }
+.kh-gen .kl-pub-title { font-family: var(--k-serif); font-weight: 700; color: var(--k-accent); text-decoration: underline; text-underline-offset: 3px; }
+.kh-gen .kl-pub-n { margin-left: 12px; font-size: 0.8rem; color: var(--k-muted); }
+
+/* 一覧 */
+.kh-gen .kp-head { display: flex; flex-direction: column; gap: 2px; }
+.kh-gen .kp-error { color: var(--k-shu); font-size: 0.85rem; margin-top: 6px; }
+.kh-gen .kh-sort { background: none; border: none; padding: 0; font: inherit; color: inherit; cursor: pointer; white-space: nowrap; }
+.kh-gen .kh-table-wrap { max-width: 100%; }
+.kh-gen .kp-new button:disabled { opacity: 0.55; cursor: not-allowed; }
+.kh-gen .kp-th:empty { display: none; }
+
+/* プロジェクト: 絞り込みの欄 */
+.kh-gen .kf { max-width: none; align-items: center; }
+.kh-gen .kf .kf-field { flex: 0 1 260px; }
+.kh-gen .kf-select { max-width: 100%; height: 42px; background: var(--k-paper); color: var(--k-ink); border: 1px solid var(--k-line); border-radius: 10px; padding: 0 12px; font-size: 0.92rem; }
+.kh-gen .kf-select.is-on { border-color: var(--k-accent); color: var(--k-accent); }
+.kh-gen .kf-btn { height: 42px; background: var(--k-bg); color: var(--k-ink); border: 1px solid var(--k-line); border-radius: 10px; padding: 0 18px; font-size: 0.92rem; cursor: pointer; }
+.kh-gen .kf-btn:hover { border-color: var(--k-accent); }
+.kh-gen .kb-thumbs .kh-chap { line-height: 1.35; overflow-wrap: anywhere; }
+
+/* ページ送り */
+.kh-gen .kg-pager { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 20px; font-size: 0.92rem; }
+.kh-gen .kg-pager a, .kh-gen .kg-pager .is-off { padding: 8px 18px; border: 1px solid var(--k-line); border-radius: 999px; background: var(--k-paper); color: var(--k-accent); text-decoration: none; }
+.kh-gen .kg-pager a:hover { border-color: var(--k-accent); }
+.kh-gen .kg-pager .is-off { opacity: 0.4; color: var(--k-muted); }
+.kh-gen .kg-pos { color: var(--k-muted); font-variant-numeric: tabular-nums; }
+
+/* 最近の作業・メンバー (既存の部品を card の中に入れる。部品の中身は Tailwind のまま) */
+.kh-gen .kh-panel { min-width: 0; overflow-wrap: anywhere; }
+.kh-gen .kh-panel table { width: 100%; }
+
+/* 管理者の設定・資料情報 (たたんだ details の中身) */
+.kh-gen .kh-set-body { margin-top: 16px; }
+.kh-gen .kh-set[open] > summary { margin-bottom: 4px; }
+.kh-gen .kh-set-body input, .kh-gen .kh-set-body select, .kh-gen .kh-set-body textarea { color: var(--k-ink); }
+
+/* 史料 */
+.kh-gen .ks-pages { margin-top: 0; }
+.kh-gen .ks-pages > li { display: flex; flex-direction: column; }
+.kh-gen .ks-pages > li > a { flex: 1; }
+.kh-gen .ks-nav a { max-width: 48%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kh-gen .kl-fig figcaption i { flex: none; }
+.kh-gen .kl-fig figcaption span { white-space: nowrap; }
+/* 「切り出した画像の一覧」は小さなリンク。.ks-pages a (コマの札の枠) を受けないようにする */
+.kh-gen .ks-pages a.ks-gal { height: auto; flex-direction: initial; padding: 0; border: 0; border-radius: 0; transform: none; }
+.kh-gen .ks-pages > li > a.ks-gal { flex: none; }
+
+/* ---- 残りのページ (追加・書き出し・作業方針・確認・検索・アカウント・ログイン・使い方) ----
+   外側の地 (和紙)・見出しの書体・主ボタンの朱だけを揃える。中身の構造は変えない。 */
+/* Width has one owner: `.kh > *` (1200px, koui-home.css). The <main> inside carries only its padding,
+   so a page cannot narrow itself by accident (a 48rem rule here kept /docs at 768px). */
+.kh.kh-plain { display: block; gap: 0; } /* padding: see the type-scale block below */
+.kh-plain.kh-narrow > main { max-width: 28rem; }
+/* These pages are written with Tailwind greys. Map them onto the frame's colours so the panels sit on
+   the same paper and lines as the card pages, in both themes, without rewriting each page. */
+.kh-plain .text-neutral-900, .kh-plain .dark\:text-neutral-100 { color: var(--k-ink); }
+.kh-plain .text-neutral-500, .kh-plain .text-neutral-600, .kh-plain .dark\:text-neutral-400 { color: var(--k-muted); }
+.kh-plain .border-neutral-200, .kh-plain .border-neutral-300,
+.kh-plain .dark\:border-neutral-700, .kh-plain .dark\:border-neutral-800 { border-color: var(--k-line); }
+.kh-plain .rounded-lg.border { background: var(--k-paper); border-radius: 16px; }
+.kh-plain .rounded-lg.border.p-4 { padding: 22px 26px; }
+/* The same type scale and spacing as the card pages and the site admin: roomier main, readable small
+   text, 42px fields with 10px corners. Two classes so these win over Tailwind's single-class utilities.
+   The Tailwind parts placed inside a card (.kh-panel: recent work, members) get the same mapping. */
+/* The frame carries the gutter (like .kh on the card pages), so both kinds of page line up at the same x. */
+.kh.kh-plain { padding: 40px 24px 64px; }
+.kh.kh-plain > main { padding: 0; }
+.kh-plain h1 + p, .kh-plain h1 + div { margin-top: 10px; }
+:is(.kh-plain, .kh-gen .kh-panel) .text-sm { font-size: 0.92rem; line-height: 1.65; }
+:is(.kh-plain, .kh-gen .kh-panel) .text-xs { font-size: 0.8rem; line-height: 1.5; }
+:is(.kh-plain, .kh-gen .kh-panel) :is(.text-\[10px\], .text-\[11px\]) { font-size: 0.72rem; }
+.kh-plain h2.font-semibold { font-family: var(--k-serif); font-size: 1.2rem; }
+:is(.kh-plain, .kh-gen .kh-panel) input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='range']):not([type='color']).rounded-md,
+:is(.kh-plain, .kh-gen .kh-panel) select.rounded-md { min-height: 42px; border-radius: 10px; padding-inline: 12px; background-color: var(--k-paper); color: var(--k-ink); }
+:is(.kh-plain, .kh-gen .kh-panel) textarea.rounded-md { border-radius: 10px; padding: 10px 12px; background-color: var(--k-paper); color: var(--k-ink); }
+:is(.kh-plain, .kh-gen .kh-panel) input.rounded-md:focus, :is(.kh-plain, .kh-gen .kh-panel) select.rounded-md:focus, :is(.kh-plain, .kh-gen .kh-panel) textarea.rounded-md:focus {
+  outline: 2px solid color-mix(in srgb, var(--k-accent) 45%, transparent); outline-offset: 1px; border-color: var(--k-accent);
+}
+:is(.kh-plain, .kh-gen .kh-panel) button.rounded-md:not(.text-xs):not(.p-2), :is(.kh-plain, .kh-gen .kh-panel) a.rounded-md.px-3, :is(.kh-plain, .kh-gen .kh-panel) a.rounded-md.px-4 {
+  min-height: 42px; border-radius: 10px; padding-inline: 18px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+}
+:is(.kh-plain, .kh-gen .kh-panel) table.w-full td, :is(.kh-plain, .kh-gen .kh-panel) table.w-full th { padding-block: 12px; }
+@media (max-width: 640px) {
+  .kh.kh-plain { padding: 24px 16px 48px; }
+  .kh-plain .rounded-lg.border.p-4 { padding: 18px; }
+}
+.kh-gen .bg-brand-600 { background: var(--k-go); }
+.kh-gen .hover\:bg-brand-700:hover { background: color-mix(in srgb, var(--k-go) 88%, black); }
+.dark .kh-gen .bg-brand-600 { color: #0a1622; }
+
+/* サイト管理（/admin/projects, /admin/users）。余白を広く取り、数字はカード、表はパネルに入れる */
+.ka { display: flex; flex-direction: column; gap: 24px; padding-block: 8px 48px; }
+.ka-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; }
+.ka-head h1 { font-size: 1.85rem; line-height: 1.3; margin: 0; }
+.ka-intro { margin: 6px 0 0; color: var(--k-muted); font-size: 0.95rem; }
+.ka-back { color: var(--k-accent); font-size: 0.9rem; text-decoration: none; }
+.ka-back::before { content: '← '; }
+.ka-back:hover { text-decoration: underline; }
+
+.ka-nav { display: inline-flex; align-self: flex-start; gap: 4px; padding: 4px; border-radius: 12px; background: color-mix(in srgb, var(--k-line) 70%, transparent); }
+.ka-nav a { padding: 8px 20px; border-radius: 9px; color: var(--k-muted); font-weight: 600; font-size: 0.95rem; text-decoration: none; }
+.ka-nav a:hover { color: var(--k-ink); }
+.ka-nav a[aria-current='page'] { background: var(--k-paper); color: var(--k-ink); box-shadow: 0 1px 3px rgb(0 0 0 / 0.12); }
+
+.ka-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; margin: 0; }
+.ka-stat { background: var(--k-paper); border: 1px solid var(--k-line); border-radius: 16px; padding: 18px 22px; }
+.ka-stat dt { color: var(--k-muted); font-size: 0.85rem; }
+.ka-stat dd { margin: 6px 0 0; font-size: 1.9rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.ka-stat dd.ka-stat-sub { margin-top: 6px; font-size: 0.8rem; font-weight: 400; color: var(--k-muted); }
+
+.ka-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+.ka-search { flex: 0 1 24rem; min-width: 0; width: 100%; height: 42px; padding: 0 14px; border: 1px solid var(--k-line); border-radius: 10px; background: var(--k-paper); color: var(--k-ink); font: inherit; font-size: 0.95rem; }
+.ka-search:focus { outline: 2px solid color-mix(in srgb, var(--k-accent) 45%, transparent); outline-offset: 1px; border-color: var(--k-accent); }
+.ka-check { display: inline-flex; align-items: center; gap: 8px; font-size: 0.9rem; color: var(--k-muted); cursor: pointer; }
+.ka-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 0 auto; padding: 0; list-style: none; font-size: 0.8rem; color: var(--k-muted); }
+.ka-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.ka-swatch { width: 10px; height: 10px; border-radius: 3px; }
+
+.ka-panel { background: var(--k-paper); border: 1px solid var(--k-line); border-radius: 16px; overflow: hidden; }
+.ka-scroll { overflow-x: auto; }
+.ka-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; font-variant-numeric: tabular-nums; }
+.ka-table th { text-align: left; font-weight: 600; font-size: 0.8rem; color: var(--k-muted); background: color-mix(in srgb, var(--k-bg) 80%, var(--k-paper)); padding: 12px 18px; border-bottom: 1px solid var(--k-line); white-space: nowrap; }
+.ka-table td { padding: 14px 18px; border-bottom: 1px solid var(--k-line); white-space: nowrap; vertical-align: middle; }
+.ka-table tbody tr:last-child td { border-bottom: none; }
+.ka-table tbody tr:hover td { background: color-mix(in srgb, var(--k-accent) 4%, transparent); }
+.ka-table .ka-num { text-align: right; }
+.ka-sort { background: none; border: none; padding: 0; font: inherit; color: inherit; cursor: pointer; white-space: nowrap; }
+.ka-sort:hover { color: var(--k-ink); }
+.ka-arrow { margin-left: 4px; color: var(--k-accent); }
+.ka-main { display: flex; flex-direction: column; gap: 3px; }
+.ka-link { color: var(--k-accent); font-weight: 600; text-decoration: none; }
+.ka-link:hover { text-decoration: underline; }
+.ka-strong { font-weight: 600; }
+.ka-sub { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--k-muted); }
+.ka-tag { display: inline-block; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--k-line); font-size: 0.72rem; color: var(--k-muted); }
+.ka-tag-public { border-color: color-mix(in srgb, var(--k-ok) 40%, transparent); color: var(--k-ok); }
+.ka-chips { display: inline-flex; gap: 6px; }
+
+.ka-progress { display: flex; flex-direction: column; gap: 6px; min-width: 150px; }
+.ka-bar { display: flex; height: 8px; border-radius: 999px; overflow: hidden; background: var(--k-line); }
+.ka-bar-approved { background: var(--k-ok); }
+.ka-bar-needs_review { background: #e0a106; }
+.ka-bar-in_progress { background: var(--k-accent); }
+.ka-bar-untouched { background: color-mix(in srgb, var(--k-muted) 25%, transparent); }
+
+.ka-empty { padding: 32px; text-align: center; color: var(--k-muted); background: var(--k-paper); border: 1px dashed var(--k-line); border-radius: 16px; }
+.ka-foot { margin: 0; font-size: 0.8rem; color: var(--k-muted); line-height: 1.7; }
+
+/* プロジェクトの画面（概要・メンバー・設定）。上の切り替えは .ka-nav、設定の一覧はカード */
+.kp-navrow { display: flex; }
+.kp-head { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.kp-head h1 { font-size: 1.85rem; line-height: 1.3; margin: 0; }
+.kp-head .ka-back { margin-bottom: 10px; }
+.kp-project { margin: 0 0 4px; }
+.kp-intro { max-width: 48rem; line-height: 1.7; }
+.kp-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.kp-card { display: flex; flex-direction: column; gap: 6px; height: 100%; background: var(--k-paper); border: 1px solid var(--k-line); border-radius: 16px; padding: 18px 22px; color: inherit; text-decoration: none; transition: border-color 0.15s, background 0.15s; }
+.kp-card:hover { border-color: var(--k-accent); background: color-mix(in srgb, var(--k-accent) 4%, var(--k-paper)); }
+.kp-card-title { font-weight: 700; color: var(--k-accent); }
+.kp-card-title::after { content: ' →'; }
+.kp-card-value { font-size: 0.9rem; color: var(--k-muted); line-height: 1.6; overflow-wrap: anywhere; }
+.kp-setting { min-width: 0; overflow-wrap: anywhere; }
+
+@media (max-width: 640px) {
+  .ka { gap: 18px; }
+  .ka-head h1, .kp-head h1 { font-size: 1.5rem; }
+  .ka-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .ka-stat { padding: 14px 16px; border-radius: 14px; }
+  .ka-stat dd { font-size: 1.4rem; }
+  .ka-legend { margin-left: 0; }
+  .ka-table td, .ka-table th { padding-inline: 14px; }
+  .kp-cards { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .ka-nav a { padding: 8px 14px; }
+}

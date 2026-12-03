@@ -1,0 +1,72 @@
+{
+  "Common": {
+    "title": "Shirushi",
+    "description": "画像の上の注記を、人の目で確かめて直す",
+    "home": "ホーム"
+  },
+  "Header": {
+    "en": "English",
+    "ja": "日本語"
+  },
+  "Studio": {
+    "header": {
+      "projects": "プロジェクト",
+      "account": "アカウント",
+      "logout": "ログアウト",
+      "login": "Google でログイン",
+      "unread": "未読 {n} 件"
+    },
+    "landing": {
+      "publicProjects": "公開しているプロジェクト",
+      "publicProjectsNote": "ログインしなくても、画像と注記を見て検索できます。",
+      "lead": "画像の URL を登録し、ブラウザ内の AI が領域を提案し、人が確かめて直す注記・校訂環境です。何を探すかはプロジェクトごとに決めます（文字・花押・顔・印章・図像など）。",
+      "start": "Google でログインしてはじめる",
+      "loginError": "ログインに失敗しました。もう一度お試しください。",
+      "noImageTitle": "画像は保存しません",
+      "noImageBody": "登録するのは画像の URL と寸法・ハッシュだけです。推論もすべてブラウザ内で完結するので、画像が外部のサーバに送られることはありません。",
+      "rejectTitle": "誤りは残す",
+      "rejectBody": "「これは違う」という判定も理由付きで記録します。系統的な誤検出は、検出器を鍛え直すための材料になります（花押なら草名・影字、顔検出なら誤検出した背景など）。",
+      "trainTitle": "修正はそのまま学習データに",
+      "trainBody": "誰がどの文字をどう直したかを記録します。人手で検証された注記は、次のモデルを学習するための正解データになります。",
+      "news": "お知らせ",
+      "toProjects": "プロジェクトへ",
+      "usage": "使い方を読む",
+      "heroAlt": "錦絵の上に、人物と文字の枠が重なっている例",
+      "boxChar": "文字",
+      "boxPerson": "人物",
+      "boxRejected": "却下",
+      "legendAuto": "機械の提案",
+      "legendFixed": "人が確かめた",
+      "legendRejected": "却下（理由を残す）",
+      "credit": "例の画像: 国立国会図書館デジタルコレクション『三十六佳撰』",
+      "openLabel": "IIIF マニフェストの URL",
+      "openPlaceholder": "IIIF マニフェストの URL を貼り付けて開く",
+      "openButton": "開く"
+    },
+    "notfound": {
+      "title": "ページが見つかりません",
+      "body": "URL をご確認ください。",
+      "home": "ホームへ"
+    },
+    "provenance": {
+      "auto": "自動検出",
+      "imported": "取り込み",
+      "fixed": "確認済",
+      "rejected": "却下"
+    },
+    "newsPage": {
+      "title": "お知らせ",
+      "all": "すべてのお知らせ",
+      "home": "トップへ",
+      "back": "お知らせの一覧へ",
+      "more": "詳しく見る",
+      "empty": "お知らせはまだありません。"
+    },
+    "footer": {
+      "site": "このサイト",
+      "api": "API リファレンス",
+      "related": "関連するツール",
+      "kasane": "IIIF の画像や 3D を見る・比べるビューア"
+    }
+  }
+}

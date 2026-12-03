@@ -1,0 +1,27 @@
+{
+  "Studio": {
+    "gallery": {
+      "title": "Cropped images",
+      "chars": "Characters",
+      "kaos": "Objects",
+      "all": "All",
+      "unreadOnly": "Unread only",
+      "verifiedOnly": "Verified only",
+      "empty": "No characters to show.",
+      "emptyKaos": "No objects to show.",
+      "size": "Size",
+      "showLabels": "Show readings",
+      "openInEditor": "Open in editor",
+      "countChars": "characters",
+      "countKaos": "objects",
+      "legend": "Border colour",
+      "unnamed": "No person recorded",
+      "toEditor": "Editor",
+      "source": "Source image",
+      "link": "Cropped images",
+      "exemplarOnly": "Exemplars only",
+      "markNote": "How many people kept this as a reference example. Never scored.",
+      "showNames": "Show names"
+    }
+  }
+}

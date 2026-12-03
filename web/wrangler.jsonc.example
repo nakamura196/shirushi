@@ -1,0 +1,73 @@
+{
+  // 注記スタジオ (Anno Studio) の Cloudflare Workers 設定 — **配備先ごとの雛形**。
+  // **Worker 名・D1 名は `shiryo-studio` のまま**（2026-09-17 に表示名だけ改めた）。
+  //
+  // このリポジトリの `wrangler.jsonc` には配備元 (東京大学史料編纂所) の実値が入っている。
+  // 別の機関へ配備する時は、このファイルを `wrangler.jsonc` に上書きコピーしてから
+  // `<...>` の 5 か所を埋める。埋める値は `scripts/setup/deploy.zsh` が案内する。
+  //
+  // **ここに秘密情報は書かない。** `wrangler secret put` で入れる:
+  //   wrangler secret put SHIRYO_SESSION_SECRET
+  //   wrangler secret put SHIRYO_GOOGLE_CLIENT_SECRET
+  //   wrangler secret put SHIRYO_FIREBASE_API_KEY   (任意。メールのログインリンク)
+  //
+  // Docs: https://opennext.js.org/cloudflare
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "shiryo-studio",
+  "keep_names": false,
+
+  // OpenNext が Worker 本体と静的アセットを .open-next/ に出す。
+  "main": ".open-next/worker.js",
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+
+  // nodejs_compat は OpenNext の必須要件。加えて本アプリはセッション Cookie の
+  // HMAC 署名に node:crypto を使う。
+  "compatibility_date": "2026-07-26",
+  "compatibility_flags": ["nodejs_compat"],
+
+  // カスタムドメイン。ゾーンが同じ Cloudflare アカウントにあれば、
+  // DNS レコードと証明書は wrangler が用意する。
+  // **OAuth のリダイレクト URI はドメインごとに登録が要る**ので、
+  // ここを変えたら Google 側にも同じ URL を足すこと。
+  // workers.dev のままでよければ、この routes ごと消す。
+  "routes": [{ "pattern": "<studio.example.ac.jp>", "custom_domain": true }],
+
+  "observability": {
+    "enabled": true
+  },
+
+  // --- D1 -------------------------------------------------------------------
+  // Worker からは env.DB として見える (src/storage/index.ts がリクエストごとに読む)。
+  // database_id は `wrangler d1 create shiryo-studio` の出力をそのまま貼る。
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "shiryo-studio",
+      "database_id": "<wrangler d1 create の出力>",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  // --- 秘密でない設定 --------------------------------------------------------
+  "vars": {
+    "SHIRYO_TITLE": "注記スタジオ",
+    // 自分のオリジン。canonical / OGP / sitemap が使う。
+    "SHIRYO_SITE_URL": "https://<studio.example.ac.jp>",
+    // ドメインを移した時だけ。ここに来たアクセスを SHIRYO_SITE_URL の同じパスへ転送する
+    // (カンマ区切り)。旧ドメインも routes に残しておくこと。
+    "SHIRYO_LEGACY_HOSTS": "",
+    // Google OAuth のクライアント ID (公開されるもの。秘密は CLIENT_SECRET の方)
+    "SHIRYO_GOOGLE_CLIENT_ID": "<xxxxx.apps.googleusercontent.com>",
+    // 所属を限定したい場合のみ設定 (カンマ区切り)。空なら誰でもログインできる。
+    "SHIRYO_ALLOWED_EMAIL_DOMAINS": "",
+    // 画像 CORS プロキシ (workers/img-proxy) をデプロイして得た URL。
+    // **NEXT_PUBLIC_* はここに書いても効かない。** Next はビルド時に値を焼き込むので、
+    // wrangler の実行時 vars では届かない。ブラウザ側で使う値は `web/.env.production`
+    // に置くこと (npm run deploy:cf がそれを読んでからビルドする)。
+    // ここに置いてあるのは配備先を 1 箇所で見渡せるようにするための控え。
+    "NEXT_PUBLIC_IMAGE_PROXY_BASE": "<https://xxx.workers.dev>"
+  }
+}

@@ -1,0 +1,63 @@
+{
+  // Shirushi の本体 Worker の「SPA 版」の設定 (stage 1: docs/design/vite-spa-migration.md)。
+  // **Worker 名は今の Next 版と同じ `shiryo-studio`。** 切り替えは、これで 1 回 deploy するだけ。
+  // 戻すときは `wrangler rollback <切り替え前の版 ID>` (秘密情報・ドメインは Worker に付いているので触らない)。
+  // 今の Next 版の設定は web/wrangler.jsonc。切り替えて落ち着いたら (手順 I) そちらを消す。
+  //
+  // **本番への deploy は main の CI が通ると自動で走る** (.github/workflows/deploy.yml、2026-11-15)。
+  // 手で出すときの手順:
+  //   (cd ../../web && npm run spa:build)      → web/dist-spa (静的ファイル)
+  //   npx wrangler deploy --config wrangler.studio.jsonc
+  //   (自動配備は --var SHIRYO_BUILD:<commit> を付け、API の応答の X-Shiryo-Build で版を照合する。手で出すと付かない)
+  //
+  // ページの読み込みでは Worker は起動しない (無料枠の CPU 10ms を超えていた原因が Next の描画だった)。
+  //   /api/*, /api-docs → Worker (src/index.ts, Hono)
+  //   それ以外           → web/dist-spa の静的ファイル。無ければ index.html (SPA が描く。不明な URL も 200)
+  // 画面の応答ヘッダは web/public/_headers、アップロードしないファイルは web/public/.assetsignore。
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "shiryo-studio",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-07-26",
+  "compatibility_flags": ["nodejs_compat"],
+
+  "assets": {
+    "binding": "ASSETS",
+    "directory": "../../web/dist-spa",
+    "run_worker_first": ["/api/*", "/api-docs"],
+    "not_found_handling": "single-page-application",
+    // /docs/usage を docs/usage.html から転送なしで返す (web/scripts/build-static-docs.mjs)。既定値だが明示する。
+    "html_handling": "auto-trailing-slash"
+  },
+
+  // 2026-11-16 に名前を Shirushi に改め、ドメインを shirushi.ldas.jp に移した。
+  // 旧ドメイン (anno-studio / shiryo-studio) は外さない (古いリンクを転送するため)。
+  // 旧ドメインの画面の転送は、ゾーン ldas.jp の転送ルール (Single Redirect) が受け持つ。
+  // ルールが無いと、旧ドメインで画面がそのまま開いてしまう (ログインの Cookie はドメインごとなので別人扱い)。
+  // **切り替えの前にルールを作っておくこと**: docs/design/vite-spa-migration.md の「Step E」。
+  // 旧ドメインの API は Worker 自身も 308 で送る (src/app.ts)。
+  // /api/w/* は別の Worker (shiryo-studio-api, wrangler.jsonc) の経路がこれより優先する。切り替えでは触らない。
+  "routes": [
+    { "pattern": "shirushi.ldas.jp", "custom_domain": true },
+    { "pattern": "anno-studio.ldas.jp", "custom_domain": true },
+    { "pattern": "shiryo-studio.ldas.jp", "custom_domain": true }
+  ],
+
+  "observability": {
+    "enabled": true
+  },
+
+  // データベースは Turso (秘密情報 TURSO_DATABASE_URL / TURSO_AUTH_TOKEN。今の Next 版に入っているものをそのまま使う)。
+  // D1 は付けない: D1 `shiryo-studio` は 2026-10-05 で止まった古い写し (wrangler.jsonc の説明を参照)。
+  //
+  // 秘密情報 (Worker に付いているので、同じ名前の Worker へ deploy すればそのまま使われる):
+  //   SHIRYO_SESSION_SECRET, SHIRYO_GOOGLE_CLIENT_SECRET, SHIRYO_FIREBASE_API_KEY, TURSO_DATABASE_URL, TURSO_AUTH_TOKEN
+
+  // web/wrangler.jsonc の vars と同じ値 (Next 専用の NEXT_PUBLIC_* は除く。ブラウザ側の値は SPA のビルドで焼き込む)。
+  "vars": {
+    "SHIRYO_TITLE": "Shirushi",
+    "SHIRYO_SITE_URL": "https://shirushi.ldas.jp",
+    "SHIRYO_LEGACY_HOSTS": "anno-studio.ldas.jp,shiryo-studio.ldas.jp",
+    "SHIRYO_GOOGLE_CLIENT_ID": "1092565082851-dc50e9v4j4el50ulm477pg92pmv2kv0j.apps.googleusercontent.com",
+    "SHIRYO_ALLOWED_EMAIL_DOMAINS": ""
+  }
+}

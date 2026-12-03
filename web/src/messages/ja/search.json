@@ -1,0 +1,30 @@
+{
+  "Studio": {
+    "search": {
+      "title": "検索",
+      "tabChar": "文字・語句",
+      "tabKao": "対象",
+      "placeholderChar": "1 文字なら字形を集め、2 文字以上なら語句として探します",
+      "placeholderKao": "メモの内容",
+      "placeholderClass": "種類の名前（例: 顔）",
+      "kouiUnsupported": "校異の確認では検索を使えません。",
+      "submit": "検索",
+      "clear": "検索語をクリア",
+      "backToProject": "プロジェクトへ戻る",
+      "allSources": "すべての史料",
+      "provenanceAll": "却下以外すべて",
+      "provenanceVerified": "確認済のみ",
+      "approvedOnly": "承認済みのコマのみ",
+      "approvedOnlyHint": "レビュアが承認したコマだけを見ます。学習データの書き出し（approved=1）と同じ範囲です。",
+      "inventory": "字種（出現数の多い順）",
+      "inventoryHint": "字を選ぶと、その字形をプロジェクト全体から集めます。語句を探す場合は 2 文字以上を入力してください。",
+      "people": "メモ",
+      "peopleEmpty": "メモの付いた対象がまだありません。",
+      "empty": "見つかりませんでした。",
+      "loading": "検索中…",
+      "count": "件",
+      "capped": "（上限に達しました。絞り込んでください）",
+      "cropNote": "画像は保存せず、登録した URL から矩形の部分だけを表示しています。IIIF 画像なら配信側で切り出します。"
+    }
+  }
+}

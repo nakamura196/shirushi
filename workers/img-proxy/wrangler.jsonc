@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "shiryo-studio-img-proxy",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-07-26",
+  "observability": {
+    "enabled": true
+  },
+  "vars": {
+    // 中継を許可する画像配信元。先頭 "*." でサブドメインワイルドカード。
+    // 開放プロキシにしないため、必要なホストだけをここに足していく運用にする。
+    "ALLOWED_HOSTS": "*.u-tokyo.ac.jp,*.nijl.ac.jp,*.dl.ndl.go.jp,*.kokugakuin.ac.jp,kanazawabunko-db.pen-kanagawa.ed.jp",
+    // アプリのオリジン。"*" なら全許可。本番では Pages のドメインに絞る。
+    "ALLOWED_ORIGINS": "*"
+  }
+}

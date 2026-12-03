@@ -1,0 +1,102 @@
+@import 'tailwindcss';
+@custom-variant dark (&:where(.dark, .dark *));
+/* 横長の広い画面 (1280px 以上かつ横置き)。編集画面の操作の帯を左の縦の列に移す。
+   縦書きの文書は縦に長いので、上の帯より横の列のほうが写真の高さを削らない。 */
+@custom-variant rail {
+  @media (min-width: 80rem) and (orientation: landscape) {
+    @slot;
+  }
+}
+
+@plugin "@tailwindcss/typography";
+
+/* デザイントークン。
+ *
+ * **身内のサイトと揃える。** くずし字 OCR アプリ (nakamura196.github.io/kuzushiji-web)、
+ * 文字形ビューア、花押の検証報告が同じ体系 (hi-design-system) で組まれていて、
+ * ここだけ素の Tailwind の色 (teal) で浮いていた。同じ研究グループの道具に見えるよう、
+ * 色は「意味」で持つ。**生の色名を画面に直接書かない**のが約束 —
+ * 直書きすると、次に配色を変える時に全画面を探し回ることになる。
+ *
+ * 元にした値: くずし字 OCR の primary #0b8bee と墨だまりの #ffcd00、
+ * 検証報告の判定色 (ok/ng/pend)。
+ */
+@theme {
+  /* 主色。筆の青 */
+  --color-brand-50: #eef7fe;
+  --color-brand-100: #d6ecfd;
+  --color-brand-400: #3ca2f1;
+  --color-brand-500: #0b8bee;
+  --color-brand-600: #096fbe;
+  --color-brand-700: #0b5a99;
+  --color-brand-900: #0b2b5f;
+  /* 差し色。墨だまりの黄 */
+  --color-accent-400: #ffd733;
+  --color-accent-500: #ffcd00;
+
+  /* 判定の色。**確認済 / 却下 / 未確定**にそのまま対応する。
+     検証報告と同じ値にしてあるので、報告と画面で同じものが同じ色に見える。 */
+  --color-ok: #2f7d4f;
+  --color-ng: #b3392b;
+  --color-pend: #b07a1e;
+
+  /* 注記の矩形。エディタ・凡例・一覧で共通。
+     provenance がそのまま色に対応する:
+       auto/imported → 青 / 橙、fixed → 緑、rejected → 赤(破線) */
+  --color-anno-char: #2563eb;
+  --color-anno-char-fixed: #16a34a;
+  --color-anno-kao: #d97706;
+  --color-anno-kao-fixed: #b45309;
+  --color-anno-rejected: #dc2626;
+  --color-anno-selected: #4a9aa7;
+  --color-anno-note: #9333ea;
+}
+
+/* エディタの舞台。ドラッグでの矩形描画とパンを扱うので、
+   ブラウザ既定のスクロール/選択に取られないようにする。 */
+.editor-stage {
+  touch-action: none;
+  user-select: none;
+}
+
+/* エディタ・校異画面を開いている間はページ全体をスクロールさせない
+   (舞台の中だけが動く)。ページ側が付ける marker で限定する。 */
+@media (min-width: 768px) {
+  html:has([data-editor-fullscreen]),
+  body:has([data-editor-fullscreen]) {
+    overflow: hidden;
+  }
+}
+body:has([data-editor-fullscreen]) footer {
+  display: none;
+}
+/* スマホの編集画面 (2026-11-15)。サイトの見出しは出さず、画面の高さを写真と欄に回す。
+   戻る先は帯の「←」(プロジェクト) にある。ページ自体はスクロールさせない
+   (舞台は touch-action: none なので、ページを動かそうとすると枠を描いてしまう)。 */
+@media (max-width: 767.98px) {
+  body:has([data-editor-compact]) [data-site-header] {
+    display: none;
+  }
+  html:has([data-editor-compact]),
+  body:has([data-editor-compact]) {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+}
+/* 「画像を広く」: サイトの見出しもたたむ (src/editor/wideView.ts) */
+body:has([data-editor-wide]) [data-site-header] {
+  display: none;
+}
+
+/* 印刷ではエディタを出さない (対象画像は権利保持のことが多い)。 */
+@media print {
+  .editor-stage {
+    display: none !important;
+  }
+  main {
+    max-width: none !important;
+  }
+  @page {
+    margin: 1cm;
+  }
+}

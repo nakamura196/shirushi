@@ -1,0 +1,19 @@
+-- 0018: プロジェクトごとの項目定義（史料ごと・画像ごと・1 字ごと）
+--
+-- docs/FIELD_DEFINITIONS.md。くずし字字典の入力校正系に項目を合わせるのがきっかけ。
+--
+--   fields  {"source":[{"label":"史料群名","type":"text"}],
+--            "canvas":[{"label":"文書名","type":"text","required":true}],
+--            "char":[{"label":"区分","type":"choice","options":["単漢字","熟語"],"default":"単漢字"}]}
+--
+-- **値はここに持たない。** 史料・画像の値は 0013 の sources.metadata / canvases.metadata
+-- (label / value の並び) に入る。定義の label と資料情報の項目名が同じなら、それがその項目の値。
+-- そのため定義を足しても消しても、既に入っている値は 1 行も書き換わらない。
+-- 1 字の値の入れ物 (chars.attrs) は第 2 段階で足す。
+--
+-- 別の表にしないのは 0014〜0016 と同じ理由: 定義はプロジェクトに数十個しかなく、まとめて読み書きする。
+-- 行を分けると定義を保存するたびに書き込み行数が項目数だけ増える (D1 は 1 日 10 万行)。
+--
+-- **NULL = 未設定 = 今日までの画面と同じ。** 形の検証は web/src/domain/fields.ts が唯一の規則。
+-- 0017 は PR #5 (canvases.assignee) が使っているので 0018 にした。
+ALTER TABLE projects ADD COLUMN fields TEXT;

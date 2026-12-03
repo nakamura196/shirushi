@@ -1,0 +1,29 @@
+{
+  "Studio": {
+    "login": {
+      "title": "Sign in",
+      "headerButton": "Sign in",
+      "google": "Sign in with Google",
+      "or": "or",
+      "emailHeading": "Get a sign-in link by email",
+      "emailNote": "For people who don't use a Google account. Only a few links can be sent per day; if it is unavailable, please sign in with Google.",
+      "emailLabel": "Email address",
+      "send": "Send link",
+      "sent": "We sent a sign-in link to {email}. Open the link in the email to sign in. If it doesn't arrive, check your spam folder.",
+      "confirmHeading": "Confirm your email",
+      "confirmNote": "Enter the email address the link was sent to. This confirms the link is being used by its recipient.",
+      "confirm": "Sign in",
+      "emailInstead": "Sign in with email",
+      "error": {
+        "quota": "Email sign-in is unavailable for the rest of today. Please sign in with Google, or try again tomorrow.",
+        "invalid_email": "That email address doesn't look valid.",
+        "expired": "This link can't be used. It has expired or was already used. Please request a new one.",
+        "domain": "This email address can't be used to sign in. Please use your institutional address.",
+        "cooldown": "Please wait about a minute before sending another link.",
+        "limited": "No more sign-in links can be sent today. Please sign in with Google, or try again tomorrow.",
+        "disabled": "Email sign-in is not available on this site.",
+        "failed": "Sign-in failed. Please try again."
+      }
+    }
+  }
+}

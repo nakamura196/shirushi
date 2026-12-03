@@ -1,0 +1,19 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "types": ["@cloudflare/workers-types", "node"],
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "isolatedModules": true,
+    "paths": {
+      "@/*": ["../../web/src/*"]
+    }
+  },
+  "include": ["src"],
+  // テストは Node の型 (node:sqlite の偽 D1) を使い、Workers の型と URL の定義がぶつかる。vitest で回す。
+  "exclude": ["src/**/*.test.ts", "src/**/*.setup.ts"]
+}

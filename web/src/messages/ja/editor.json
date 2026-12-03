@@ -1,0 +1,245 @@
+{
+  "Studio": {
+    "editor": {
+      "back": "史料に戻る",
+      "breadcrumb": "現在地",
+      "guidelines": "作業方針を読む",
+      "detect": "文字を自動で探す",
+      "detecting": "文字を探しています…",
+      "largeHint": "大きな画像のため、自動の読み取りはこの画面ではできません。一括処理で読み取った結果を取り込んでください。",
+      "clearAuto": "自動の文字をすべて削除",
+      "clearAutoConfirm": "自動で付いた文字 {n} 件をすべて削除します。手で直した文字と対象は残ります。\n削除した直後なら「直前の自動検出を取り消す」で元に戻せます。よろしいですか？",
+      "loadingModel": "準備中（初回は時間がかかります）…",
+      "markDone": "校了にする",
+      "isDone": "校了",
+      "toolSelect": "枠を選ぶ",
+      "toolChar": "文字の枠を描く",
+      "toolKao": "対象の枠を描く",
+      "toolPan": "画像を動かす",
+      "layerChars": "文字の枠",
+      "layerKaos": "対象の枠",
+      "layerLabels": "読み",
+      "charPanel": "選んだ文字",
+      "reading": "読み",
+      "readingKeys": "Enter か Tab で次の字へ。Esc で入力を取り消して欄を抜けると、V / C / K / H のキー操作が使えます。",
+      "candidates": "読みの候補を出す",
+      "recognizing": "読んでいます…",
+      "candidatesNote": "自動で読んだ候補です。押すとその読みが入ります。",
+      "deleteBox": "この枠を消す",
+      "kaoPanel": "選んだ対象",
+      "person": "メモ",
+      "personPlaceholder": "例: 自由に記入",
+      "notKao": "これは対象ではない（理由を選ぶ）",
+      "rejectNote": "却下の記録は消さずに残します。自動検出の誤りを減らすのに使います。",
+      "deleteEntirely": "記録ごと消す",
+      "readingOrder": "このコマの文字（読み順）",
+      "lastInference": "前回の自動検出に使った仕組み",
+      "detectKao": "対象を自動で探す",
+      "detectingKao": "対象を探しています…",
+      "kaoModelDownload": "対象検出の準備",
+      "kaoNote": "自動検出は、実際には対象ではないものを拾うことがあります。誤りは「これは対象ではない」で理由を選んでください。",
+      "readOnly": "閲覧のみの権限です。",
+      "changed": "他の人がこのコマを更新しました。",
+      "reload": "再読み込み",
+      "detector": "史料の種類",
+      "modelDownload": "自動検出の準備",
+      "cached": "準備済み",
+      "kaoDetector": "探すもの",
+      "layerGrid": "方眼",
+      "showCrops": "字の画像も並べる",
+      "showReadings": "読みだけ並べる",
+      "prevCanvas": "前のコマ",
+      "nextCanvas": "次のコマ",
+      "groupTool": "画像の上で:",
+      "groupView": "表示:",
+      "viewMenu": "表示",
+      "wholePhoto": "写真全体（枠を押すと選び直せます）",
+      "groupAuto": "自動で:",
+      "countSummary": "文字 {chars} 字・対象 {kaos} 件",
+      "hintSelect": "枠をクリックすると、右側で読みや人物名を直せます。枠の端をドラッグすると大きさを変えられます。",
+      "hintChar": "画像の上をドラッグして、文字を囲む枠を描きます。描き終えたら右側で読みを入れてください。",
+      "hintKao": "画像の上をドラッグして、対象を囲む枠を描きます。描き終えたら右側で項目を入れてください。",
+      "hintPan": "ドラッグで画像を動かします。マウスのホイールで拡大・縮小します。",
+      "hintReadOnly": "閲覧のみの権限です。枠をクリックすると内容を確認できます。",
+      "howTo": "使い方",
+      "howToSteps": [
+        "上の「文字を自動で探す」を押すと、文字の枠と読みが自動で入ります。",
+        "枠をクリックすると、この欄で読みを直せます。Enter キーで次の字へ進みます。",
+        "足りない字は「文字の枠を描く」を選び、画像の上をドラッグして囲みます。",
+        "直し終えたら、右上の「確認を依頼」を押します。"
+      ],
+      "keys": "キー操作（覚えなくても作業できます）",
+      "keyRows": [
+        [
+          "Enter",
+          "読みを確定して次の字へ（Tab でも同じ）"
+        ],
+        [
+          "Tab / Shift+Tab",
+          "次の字 / 前の字を選ぶ"
+        ],
+        [
+          "Delete",
+          "選んだ枠を消す"
+        ],
+        [
+          "V / C / K / H",
+          "枠を選ぶ / 文字の枠 / 対象の枠 / 画像を動かす"
+        ],
+        [
+          "F",
+          "画像全体を表示"
+        ],
+        [
+          "ホイール",
+          "拡大・縮小"
+        ],
+        [
+          "Shift＋ドラッグ",
+          "画像を動かす"
+        ],
+        [
+          "Ctrl/Cmd+Z",
+          "1 つ前に戻す"
+        ],
+        [
+          "Ctrl/Cmd+Shift+Z",
+          "やり直す"
+        ],
+        [
+          "矢印キー",
+          "選んだ枠を 1px 動かす（Shift で 10px）"
+        ],
+        [
+          ", / .",
+          "前のコマ / 次のコマへ"
+        ]
+      ],
+      "provenance": {
+        "auto": "自動で検出（未確認）",
+        "imported": "取り込んだデータ（未確認）",
+        "fixed": "人が確認済み",
+        "rejected": "「違う」と判定済み"
+      },
+      "confidence": "自動判定の確からしさ",
+      "charCount": "{n} 字",
+      "undoStep": "元に戻す",
+      "redoStep": "やり直す",
+      "lockedCannotEdit": "ロック中です。一覧でロックを外してから消してください。",
+      "brightness": "明るさ",
+      "contrast": "コントラスト",
+      "invert": "白黒反転",
+      "resetAdjust": "元に戻す",
+      "annotationListTitle": "注記の一覧",
+      "kindAll": "すべて",
+      "kindChar": "文字",
+      "kindKao": "対象",
+      "provenanceAll": "すべて",
+      "annotationListEmpty": "絞り込みに合う注記がありません。",
+      "hideAnnotation": "この枠を隠す（この画面だけ）",
+      "showAnnotation": "この枠を表示する",
+      "lockAnnotation": "この枠をロックする（動かせなくする）",
+      "unlockAnnotation": "ロックを外す",
+      "annotationListCount": "{n} 件",
+      "toolRegion": "枠を描く",
+      "layerRegions": "枠",
+      "regionPanel": "選んだ枠",
+      "confirmBox": "正しい",
+      "regionMark": "枠",
+      "confirmBoxHint": "この枠を「人が確認済み」にします。Enter キーでも同じです。",
+      "confirmedBox": "確認済み",
+      "confirmedBoxHint": "位置や種類は直せます（確認済みのまま）。違っていたら下で却下します。",
+      "regionClass": "種類",
+      "regionClassHint": "この種類が、これから描く枠に付きます。",
+      "regionClassUnknown": "設定に無い種類です: {value}",
+      "regionClassFree": "種類を直接書く（設定に無い値）",
+      "hintRegion": "画像の上をドラッグして枠を描きます。上の「種類」で選んでいる種類が付きます。",
+      "notRegion": "これは{cls}ではない（理由を選ぶ）",
+      "detectAuto": "自動で探す",
+      "detectingAuto": "探しています…",
+      "countCharsOnly": "文字 {chars} 字",
+      "countRegionsOnly": "{obj} {kaos} 件",
+      "hintSelectChars": "枠をクリックすると、右側で読みを直せます。枠の端をドラッグすると大きさを変えられます。",
+      "hintSelectRegions": "枠をクリックすると、右側で種類や名前を直せます。枠の端をドラッグすると大きさを変えられます。",
+      "layerNames": "名前",
+      "howToStepsRegions": [
+        "上の「自動で探す」を押すと、枠が自動で入ります（対応している場合）。",
+        "枠をクリックして確かめます。合っていれば「正しい」（または Enter）、違えばこの欄で種類や位置を直します。",
+        "足りないものは「枠を描く」を選び、画像の上をドラッグして囲みます。",
+        "直し終えたら、右上の「確認を依頼」を押します。"
+      ],
+      "regionUnnamed": "（人物未入力）",
+      "regionNoValue": "（{attr}が未入力）",
+      "regionNoClass": "（種類未選択）",
+      "rejectUndo": "選んでいる理由をもう一度押すと、却下をやめます。",
+      "rejectUndoAction": "却下をやめる（「違う」の判定を取り消す）",
+      "panelResize": "右の列の幅を変える（ドラッグ。ダブルクリックで元の幅）",
+      "wideOn": "画像を広く",
+      "wideOff": "帯を出す",
+      "wideHint": "サイトの見出しと操作の帯をたたみ、写真を縦いっぱいに出します（ブラウザに覚えます）",
+      "moreTools": "その他の操作",
+      "lessTools": "操作をたたむ",
+      "panelOpen": "欄を開く",
+      "panelClose": "欄をたたむ",
+      "tabList": "一覧",
+      "tabComments": "コメント",
+      "tabHistory": "履歴",
+      "tabSource": "資料・保存",
+      "boxHistory": "この枠の履歴",
+      "photoHistory": "この写真の履歴",
+      "allChecked": "この写真の枠はすべて確かめました。付け漏れが無いか、写真全体を見てください。",
+      "goNextToCheck": "次の未確認の写真へ（Enter）",
+      "noMoreToCheck": "この史料に、まだ確かめていない写真はありません。",
+      "rejectKeyHint": "Shift + 数字キーでも選べます。",
+      "regionKeyRows": [
+        [
+          "Enter",
+          "枠を「正しい」にして、次の未確認の枠へ（何も選んでいなければ未確認の枠から始める。写真を見終えたら次の写真へ）"
+        ],
+        [
+          "Tab / Shift+Tab",
+          "次 / 前の未確認の枠を選ぶ"
+        ],
+        [
+          "Shift + 1〜9",
+          "却下の理由を選んで、次の未確認の枠へ"
+        ]
+      ],
+      "overlay": {
+        "stepPrepare": "準備",
+        "stepDetect": "文字をさがす",
+        "stepRead": "読む",
+        "stepSave": "保存",
+        "image": "画像を読み込んでいます",
+        "model": "AI の準備をしています",
+        "detectPage": "ページ全体から文字をさがしています",
+        "detectTiles": "ページを {total} 枚に分けて、文字をさがしています",
+        "lines": "行のならびを調べています",
+        "reading": "右の行から順に読んでいます",
+        "saving": "結果を保存しています",
+        "doneRead": "{n} 字を見つけて、読みました",
+        "doneChars": "{n} 字を見つけました",
+        "doneRegions": "{n} 件見つけました",
+        "noneChars": "文字は見つかりませんでした",
+        "noneRegions": "見つかりませんでした",
+        "seconds": " 秒",
+        "seal": "読了",
+        "sealRegions": "発見",
+        "sure": "自信あり",
+        "unsure": "迷い"
+      }
+    },
+    "detector": {
+      "komonjo": "古文書",
+      "codh": "版本・写本（古典籍）",
+      "kao": "花押",
+      "face": "顔",
+      "kotenOcr": "NDL古典籍OCR（行ごとに文字起こし）",
+      "ndlLine": "NDLの行検出"
+    },
+    "recognizer": {
+      "ft": "Metom（古文書FT）",
+      "base": "Metom（原典・汎用）"
+    }
+  }
+}

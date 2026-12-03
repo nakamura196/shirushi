@@ -1,0 +1,60 @@
+# 依存の更新 PR。
+#
+# **cooldown が肝。** 公開直後のバージョンを取りに行かない。
+# メンテナ乗っ取り → 悪意あるバージョン公開 (chalk/debug 2025-09、
+# eslint-config-prettier 2025-07、ua-parser-js 2021) は、いずれも数時間〜数日で
+# 検出・yank されている。数日待てば踏まずに済む。
+# **security advisory が紐づく更新は cooldown を無視して即座に来る**ので、
+# 既知の脆弱性への追従が遅れることはない。
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /web
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 10
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    cooldown:
+      default-days: 5
+      semver-major-days: 30
+      semver-minor-days: 7
+      semver-patch-days: 3
+
+  # 画像 CORS プロキシ (Cloudflare Worker)。**ここが監視から漏れていた。**
+  # 本体の依存は wrangler だけだが、その孫依存 (miniflare / undici / sharp) に
+  # high の勧告が出ても誰も気づかない状態だった (2026-09-17 に 4 件を手で解消)。
+  - package-ecosystem: npm
+    directory: /workers/img-proxy
+    schedule:
+      interval: weekly
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    cooldown:
+      default-days: 5
+      semver-major-days: 30
+      semver-minor-days: 7
+      semver-patch-days: 3
+
+  # workflow の Actions は SHA で固定してある (可変タグはメンテナ乗っ取りが
+  # そのまま流れ込む)。Dependabot は SHA と `# v5` のコメントを両方書き換える。
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    # github-actions does not support semver-*-days; listing them makes Dependabot reject the
+    # whole file, so no ecosystem gets updates.
+    cooldown:
+      default-days: 5
+
+  - package-ecosystem: pip
+    directory: /cli
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 5
+      semver-major-days: 30
+      semver-minor-days: 7
+      semver-patch-days: 3

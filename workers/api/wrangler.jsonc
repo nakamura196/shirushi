@@ -1,0 +1,35 @@
+{
+  // 注記スタジオの、頻繁に呼ばれる API だけを受ける小さな Worker (Hono)。
+  // 画面の Worker (web/, Next + OpenNext) は起動のたびに数 MB を読み込み、無料枠の CPU 10ms を超える。
+  // ここは保存・作業中の札・変更の有無だけを受ける。
+  // 処理の本体は web/src/server/hot.ts (画面の Worker の /api/v1 と共用)。
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "shiryo-studio-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-07-26",
+  "compatibility_flags": ["nodejs_compat"],
+
+  // 画面と同じホストの /api/w/ だけを受ける (Cookie がそのまま届き、送信元の確認も同じ規則で通る)。
+  // Workers の経路は * を末尾にしか置けないので、/api/v1 の一部を切り出さず、専用の入口にしている。
+  //
+  // RETIRED 2026-11-15: no routes. The SPA Worker (wrangler.studio.jsonc, "shiryo-studio") serves
+  // /api/w/v1/* itself and is the one the Deploy workflow updates. This Worker was last deployed on
+  // 2026-11-14, before the koui tally (migrations/0030), yet its routes still caught every save on the
+  // two hosts, so canvases.n_checked and koui_tally stopped moving and finished pages lost their 済 stamp.
+  // Do not add routes back here: a zone route wins over the custom domain for the paths it matches.
+  "routes": [],
+
+  "observability": {
+    "enabled": true
+  },
+
+  // Production data is in Turso, like the Next Worker (TURSO_DATABASE_URL is set there).
+  // There is deliberately NO D1 binding: on 2026-11-14 this Worker was bound to the D1 "shiryo-studio",
+  // which stopped being written on 2026-10-05, so saves went to the wrong database. Without a binding,
+  // a missing Turso secret fails with 500 instead of writing elsewhere (src/app.ts repositoryFor).
+
+  // 秘密情報 (画面の Worker と同じ値。無ければ 500 を返す):
+  //   SHIRYO_SESSION_SECRET  op read -n 'op://Personal/shiryo-studio session secret/session_secret' | npx wrangler secret put SHIRYO_SESSION_SECRET
+  //   TURSO_DATABASE_URL     1Password "Turso anno-studio read-write - Cloudflare Worker" / url
+  //   TURSO_AUTH_TOKEN       same item / credential
+}

@@ -1,0 +1,13 @@
+{
+  "@context": "http://iiif.io/api/presentation/2/context.json",
+  "@id": "https://x.org/iiif/top/collection.json",
+  "@type": "sc:Collection",
+  "label": "Top collection",
+  "manifests": [
+    { "@id": "https://x.org/iiif/a/manifest.json", "@type": "sc:Manifest", "label": "Book A" },
+    { "@id": "https://x.org/iiif/b/manifest.json", "@type": "sc:Manifest", "label": [{ "@value": "Book B", "@language": "en" }] }
+  ],
+  "collections": [
+    { "@id": "https://x.org/iiif/sub/collection.json", "@type": "sc:Collection", "label": "Sub" }
+  ]
+}

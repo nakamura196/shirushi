@@ -1,0 +1,29 @@
+{
+  "Studio": {
+    "social": {
+      "comments": "Comments",
+      "empty": "No comments yet.",
+      "placeholder": "Note something, or ask a question",
+      "post": "Post",
+      "asksHelp": "Ask for help",
+      "asksHelpHint": "\"Ask for help\" puts this in the list on the review page. Use it when the whole image does not need to go to review.",
+      "onSelection": "on the selected annotation",
+      "onCanvas": "on this image",
+      "resolve": "Resolve",
+      "reopen": "Reopen",
+      "resolved": "resolved",
+      "remove": "Delete",
+      "loading": "Loading…",
+      "readOnly": "Only members can comment.",
+      "notifications": "For you",
+      "notifEmpty": "Nothing new.",
+      "markRead": "Mark all as read",
+      "unreadCount": "unread",
+      "comment": "comment",
+      "commentHelp": "asked for help",
+      "markExemplar": "Exemplar",
+      "markSecond": "Second",
+      "markNote": "“Exemplar” marks a good example to keep; “Second” means you agree with this judgement. Neither gives points."
+    }
+  }
+}

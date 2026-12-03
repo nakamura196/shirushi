@@ -1,0 +1,102 @@
+{
+  "Studio": {
+    "review": {
+      "status": "段階",
+      "untouched": "未着手",
+      "in_progress": "作業中",
+      "needs_review": "確認待ち",
+      "approved": "承認済",
+      "remaining": "作業中・未着手",
+      "checked": "人が確かめた枠",
+      "checkedFixed": "確認済み",
+      "checkedRejected": "却下",
+      "unchecked": "未確認",
+      "submit": "確認を依頼",
+      "submitHint": "この段階では「見てください」の申告です。承認はレビュアが行います。",
+      "withdraw": "依頼を取り下げる",
+      "approve": "承認する",
+      "unapprove": "差し戻す",
+      "unapproveReason": "差し戻す理由（任意）",
+      "cancel": "やめる",
+      "approvedBy": "承認",
+      "needsReviewCount": "確認待ち",
+      "queue": "確認待ちのコマ",
+      "queueEmpty": "確認待ちのコマはありません。",
+      "notReviewer": "承認できるのはレビュア以上です。",
+      "history": "履歴",
+      "historyEmpty": "まだ記録がありません。",
+      "more": "さらに読み込む",
+      "loading": "読み込み中…",
+      "changedFrom": "変更前",
+      "changedTo": "変更後",
+      "kindConfirm": {
+        "kao": "対象を確認",
+        "char": "読みを確認"
+      },
+      "contributions": "貢献",
+      "contribEdits": "修正",
+      "contribRejects": "却下",
+      "contribReviews": "レビュー",
+      "contribNote": "「却下」は誤りを誤りと判定した数です。正例と同じだけ学習データの質を左右するため、修正と並べて数えています。",
+      "periodAll": "通算",
+      "period30": "直近 30 日",
+      "period7": "直近 7 日",
+      "kind": {
+        "char": {
+          "add": "文字を追加",
+          "edit": "読みを修正",
+          "move": "矩形を移動",
+          "attrs": "項目を修正",
+          "delete": "文字を削除"
+        },
+        "kao": {
+          "add": "対象を追加",
+          "edit": "対象を修正",
+          "reject": "対象を却下",
+          "attrs": "領域の項目を修正",
+          "delete": "対象を削除"
+        },
+        "note": {
+          "add": "注記を追加",
+          "edit": "注記を修正",
+          "delete": "注記を削除"
+        },
+        "canvas": {
+          "infer": "自動検出を実行",
+          "status": "段階を変更",
+          "import": "一括投入",
+          "submit": "確認を依頼",
+          "approve": "承認",
+          "unapprove": "差し戻し",
+          "snapshot": "以前の状態を記録",
+          "restore": "以前の状態に戻した",
+          "clear": "自動の文字をまとめて削除"
+        }
+      },
+      "level": "レベル",
+      "levelNote": "レベルは「承認された」修正・却下の数（の対数）です。自分で確定しただけでは上がりません。却下も修正と同じだけ数えます。",
+      "badges": "バッジ",
+      "badge": {
+        "firstReject": "初めての却下",
+        "rejects25": "却下 25 件",
+        "firstReview": "初めてのレビュー",
+        "reviews50": "レビュー 50 件",
+        "kao100": "対象 100 件",
+        "approved100": "承認済み 100"
+      },
+      "undo": "直前の自動検出を取り消す",
+      "undoHint": "自動検出の前の状態に戻せます。",
+      "undoUnavailable": "このコマは自動検出の前の状態を記録できなかったため、元に戻せません（枠が多すぎました）。",
+      "dismiss": "閉じる",
+      "snapshots": "以前の状態に戻す",
+      "snapshotsEmpty": "戻せる時点はまだありません。自動検出や一括の取り込みをすると、その直前の状態が記録されます。",
+      "snapshotBlank": "何も入っていない状態",
+      "restore": "ここに戻す",
+      "restoreConfirm": "この時点に戻しますか？　現在の注記はすべて置き換わります。",
+      "restoredAt": "記録",
+      "help": "添削希望",
+      "helpEmpty": "未解決の添削希望はありません。",
+      "verifiedProgress": "確認済 {n}/{total}"
+    }
+  }
+}

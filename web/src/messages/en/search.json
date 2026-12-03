@@ -1,0 +1,30 @@
+{
+  "Studio": {
+    "search": {
+      "title": "Search",
+      "tabChar": "Characters & phrases",
+      "tabKao": "Objects",
+      "placeholderChar": "One character collects its shapes; two or more searches for the phrase",
+      "placeholderKao": "Memo text",
+      "placeholderClass": "Class name (e.g. face)",
+      "kouiUnsupported": "Search is not available for collation (校異) projects.",
+      "submit": "Search",
+      "clear": "Clear search",
+      "backToProject": "Back to project",
+      "allSources": "All documents",
+      "provenanceAll": "Everything except rejected",
+      "provenanceVerified": "Human-verified only",
+      "approvedOnly": "Approved canvases only",
+      "approvedOnlyHint": "Only canvases a reviewer has approved — the same scope as the training-data export (approved=1).",
+      "inventory": "Characters (most frequent first)",
+      "inventoryHint": "Pick a character to collect its shapes across the project. Type two or more characters to search for a phrase.",
+      "people": "Memo",
+      "peopleEmpty": "No object has a memo yet.",
+      "empty": "Nothing found.",
+      "loading": "Searching…",
+      "count": "hits",
+      "capped": "(limit reached — narrow the search)",
+      "cropNote": "Images are never stored. Only the annotated region of the registered URL is shown, cropped by the IIIF server where available."
+    }
+  }
+}

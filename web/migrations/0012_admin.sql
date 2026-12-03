@@ -1,0 +1,11 @@
+-- 0012: サイト全体の管理者 (administrator)
+--
+-- プロジェクトの役割 (owner / reviewer / editor / viewer) はプロジェクトごとに付く。
+-- それとは別に、**すべてのプロジェクトを見られる人**を置く。
+--
+-- **見るだけ。** 管理者でも、メンバーでないプロジェクトでは編集・削除・権限の付け替えは
+-- できない。他人のデータを誤って壊さないため (domain/access.ts の satisfiesRole)。
+--
+-- 付け外しは画面を作らず、D1 に直接書く (scripts/setup/set-admin.zsh)。
+-- 人数が数人のうちは、画面を作るほうが守る面が増える。
+ALTER TABLE users ADD COLUMN is_admin INTEGER NOT NULL DEFAULT 0;

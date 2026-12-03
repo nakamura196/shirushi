@@ -1,0 +1,38 @@
+{
+  "Studio": {
+    "notes": {
+      "toolRect": "注記（矩形）",
+      "toolPolygon": "注記（多角形）",
+      "hintRect": "ドラッグで注記の矩形を描きます。描いたあと右の欄に本文を書きます。",
+      "hintPolygon": "頂点を順にクリックし、最初の点をクリックするか Enter で閉じます。傾いた文字は 4 点で、文字の左上 → 左下 → 右下 → 右上の順に打ちます（逆回りに打っても、最初の点を左上として並べ直します）。Backspace で 1 点戻し、Esc でやめます。",
+      "layer": "注記",
+      "panel": "選んだ注記",
+      "shapeRect": "矩形",
+      "shapePolygon": "多角形（{n} 点）",
+      "rotation": "傾き {deg}°",
+      "body": "本文",
+      "bodyPlaceholder": "本文を書く",
+      "formatHtml": "書式あり",
+      "formatPlain": "書式なし",
+      "formatHint": "書式ありの本文は、太字・斜体・リンクなど簡単な書式だけを残して保存します。",
+      "bold": "太字",
+      "italic": "斜体",
+      "link": "リンク",
+      "linkPrompt": "リンク先の URL（https://…）",
+      "save": "本文を保存",
+      "saved": "保存しました",
+      "metadata": "項目",
+      "label": "項目名",
+      "value": "値",
+      "addRow": "項目を足す",
+      "removeRow": "外す",
+      "tags": "タグ",
+      "tagPlaceholder": "タグを入れて Enter",
+      "removeTag": "{tag} を外す",
+      "delete": "この注記を消す",
+      "empty": "（本文なし）",
+      "count": "このコマの注記 {n} 件",
+      "fieldsHint": "項目名の候補は、プロジェクトの設定「1注記ごと」の項目です。"
+    }
+  }
+}

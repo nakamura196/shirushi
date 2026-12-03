@@ -1,0 +1,14 @@
+{
+  "Studio": {
+    "metadata": {
+      "title": "Source information",
+      "source": "Document",
+      "canvas": "This image",
+      "links": "Original database",
+      "empty": "No source information yet.",
+      "loading": "Loading…",
+      "more": "Show more",
+      "less": "Show less"
+    }
+  }
+}

@@ -1,0 +1,260 @@
+{
+  "id": "kuzushiji-jiten",
+  "name": "くずし字字典の登録用（1字1行・35列）",
+  "unit": "char",
+  "skip": [
+    "rejected",
+    "empty"
+  ],
+  "columns": [
+    {
+      "header": "管理番号",
+      "source": {
+        "type": "blank"
+      }
+    },
+    {
+      "header": "和暦年月日",
+      "source": {
+        "type": "field",
+        "name": "和暦年月日"
+      }
+    },
+    {
+      "header": "西暦コード",
+      "source": {
+        "type": "field",
+        "name": "西暦コード"
+      }
+    },
+    {
+      "header": "区分",
+      "source": {
+        "type": "field",
+        "name": "区分"
+      }
+    },
+    {
+      "header": "親字",
+      "source": {
+        "type": "text"
+      }
+    },
+    {
+      "header": "語彙",
+      "source": {
+        "type": "field",
+        "name": "語彙"
+      }
+    },
+    {
+      "header": "部首コード",
+      "source": {
+        "type": "blank"
+      }
+    },
+    {
+      "header": "音読み",
+      "source": {
+        "type": "onyomi"
+      }
+    },
+    {
+      "header": "訓読み",
+      "source": {
+        "type": "kunyomi"
+      }
+    },
+    {
+      "header": "文字コード",
+      "source": {
+        "type": "codepoint"
+      }
+    },
+    {
+      "header": "大漢和コード",
+      "source": {
+        "type": "daikanwa"
+      }
+    },
+    {
+      "header": "代表フラグ",
+      "source": {
+        "type": "field",
+        "name": "代表フラグ"
+      }
+    },
+    {
+      "header": "リポジトリ名",
+      "source": {
+        "type": "field",
+        "name": "リポジトリ名"
+      }
+    },
+    {
+      "header": "史料区分",
+      "source": {
+        "type": "field",
+        "name": "史料区分"
+      }
+    },
+    {
+      "header": "架",
+      "source": {
+        "type": "field",
+        "name": "架"
+      }
+    },
+    {
+      "header": "番",
+      "source": {
+        "type": "field",
+        "name": "番"
+      }
+    },
+    {
+      "header": "枝番",
+      "source": {
+        "type": "field",
+        "name": "枝番"
+      }
+    },
+    {
+      "header": "号",
+      "source": {
+        "type": "field",
+        "name": "号"
+      }
+    },
+    {
+      "header": "丁頁",
+      "source": [
+        {
+          "type": "field",
+          "name": "丁頁"
+        },
+        {
+          "type": "canvasLabel"
+        }
+      ]
+    },
+    {
+      "header": "拡張子",
+      "source": {
+        "type": "blank"
+      }
+    },
+    {
+      "header": "画像ナンバー",
+      "source": {
+        "type": "blank"
+      }
+    },
+    {
+      "header": "切取座標開始（X）",
+      "source": {
+        "type": "x1"
+      }
+    },
+    {
+      "header": "切取座標開始（Y）",
+      "source": {
+        "type": "y1"
+      }
+    },
+    {
+      "header": "切取座標修了（X）",
+      "source": {
+        "type": "x2"
+      }
+    },
+    {
+      "header": "切取座標修了（Y）",
+      "source": {
+        "type": "y2"
+      }
+    },
+    {
+      "header": "外部リンクURL",
+      "source": [
+        {
+          "type": "field",
+          "name": "外部リンクURL"
+        },
+        {
+          "type": "canvasLink"
+        },
+        {
+          "type": "sourceLink"
+        }
+      ]
+    },
+    {
+      "header": "文書名",
+      "source": {
+        "type": "field",
+        "name": "文書名"
+      }
+    },
+    {
+      "header": "巻／冊名",
+      "source": [
+        {
+          "type": "field",
+          "name": "巻／冊名"
+        },
+        {
+          "type": "sourceTitle"
+        }
+      ]
+    },
+    {
+      "header": "史料群名",
+      "source": {
+        "type": "field",
+        "name": "史料群名"
+      }
+    },
+    {
+      "header": "差出",
+      "source": {
+        "type": "field",
+        "name": "差出"
+      }
+    },
+    {
+      "header": "宛所",
+      "source": {
+        "type": "field",
+        "name": "宛所"
+      }
+    },
+    {
+      "header": "備考",
+      "source": {
+        "type": "field",
+        "name": "備考"
+      }
+    },
+    {
+      "header": "分類",
+      "source": {
+        "type": "field",
+        "name": "分類"
+      }
+    },
+    {
+      "header": "セキュリティ",
+      "source": {
+        "type": "field",
+        "name": "セキュリティ"
+      }
+    },
+    {
+      "header": "画像URL",
+      "source": {
+        "type": "blank"
+      }
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+-- 0016: プロジェクトが「自分のタスク」を定義できるようにする
+--
+-- docs/WHY_NOT_CVAT.md §3 C6 / docs/usability/2026-09-face-dataset.md §4 #1〜#5 /
+-- docs/TODO.md F 節（kaos 層の検出モデル選択の本来の置き場所）。
+--
+-- 0015 までは「プロジェクト = 花押プロジェクト」が暗黙の前提だった。
+-- 文字の層と領域の層は常に両方が画面に出て、領域の層は 1 プロジェクト 1 クラス、
+-- ブラウザ内検出モデルの選択は `localStorage` にブラウザ単位で入っていた。
+-- そのため顔検出プロジェクトを開くと文字ツールが並び、別の端末で開くと
+-- 「探すもの」が花押に戻って検出結果が変になる、という事故が起こり得た。
+--
+-- この 3 列で「どの層を使うか」「領域の層にどんなクラスがあるか」「どの検出器を使うか」を
+-- プロジェクトが決める。
+--
+--   layers          {"chars":true,"regions":true}
+--                   使う層。NULL = 両方（今日までの挙動）。
+--
+--   region_classes  [{"id":"face","name":{"ja":"顔","en":"face"},
+--                     "color":"#c2410c","key":"1","reasons":[{"ja":"人形・面","en":"doll"}]}]
+--                   領域の層のクラス一覧（CVAT のラベル定義に相当）。
+--                   NULL = 未設定 = 0015 の objectLabel 1 個ぶんの単一クラス。
+--                   **`id` が kaos.person にそのまま入る値。** 新しいテーブルも
+--                   結合テーブルも作らない — 領域の行は既に自由文字列のラベル欄
+--                   (`kaos.person`) を持っており、既存の顔データはそこに "face" が
+--                   入った状態で投入済み (docs/usability/2026-09-face-dataset.md §1)。
+--                   クラス表を別に持つと、同じ値を 2 か所で持つことになる。
+--                   `reasons` が null のクラスは、プロジェクトの reject_reasons (0015) を使う。
+--
+--   detectors       {"char":"komonjo","region":"face"}
+--                   web/src/inference/config.ts の DETECTORS / KAO_DETECTORS の id。
+--                   NULL または各キー null = 未設定 = ブラウザの localStorage の既定。
+--
+-- **すべて NULL 既定。** 0015 と同じ方針で「既定値の文字列を列に書き込む」ことはしない。
+-- NULL の間は画面・API・書き出しのすべてが今日までと 1 バイトも変わらない経路を通る
+-- (web/src/domain/task.ts が NULL を見分けて分岐する)。
+--
+-- 本番には花押プロジェクトが 1 件あるだけ (123 史料 / 393 コマ / 花押 419 件)。
+-- SQLite の ALTER TABLE ADD COLUMN はスキーマだけを変えて既存行を書き換えないため、
+-- このプロジェクトの見た目・書き出し内容は適用前後で一切変わらない。
+-- 適用にかかる書き込み行数の実測値は docs/DATA_MODEL.md に記載。
+ALTER TABLE projects ADD COLUMN layers TEXT;
+ALTER TABLE projects ADD COLUMN region_classes TEXT;
+ALTER TABLE projects ADD COLUMN detectors TEXT;

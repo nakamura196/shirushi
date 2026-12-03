@@ -1,0 +1,33 @@
+{
+  // Staging for stage 1 (docs/design/vite-spa-migration.md, step G). Same code and assets as wrangler.studio.jsonc,
+  // but a separate Worker on workers.dev with its OWN database and session secret:
+  //   - database: Turso `anno-studio-staging`, a copy of production made with `turso db create --from-db`
+  //     (writes here never reach production)
+  //   - session secret: its own (1Password `shiryo-studio staging session secret`), so production cookies do not work here
+  // No custom domain. Login: sessions are minted with web/scripts/staging.zsh cookie (Google / email login are
+  // registered for the production domain only).
+  //   (cd ../../web && npm run spa:build) && npx wrangler deploy --config wrangler.staging.jsonc
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "shiryo-studio-staging",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-07-26",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "binding": "ASSETS",
+    "directory": "../../web/dist-spa",
+    "run_worker_first": ["/api/*", "/api-docs"],
+    "not_found_handling": "single-page-application",
+    "html_handling": "auto-trailing-slash"
+  },
+  "observability": { "enabled": true },
+  // Secrets: SHIRYO_SESSION_SECRET, TURSO_DATABASE_URL, TURSO_AUTH_TOKEN (set by web/scripts/staging.zsh setup).
+  "vars": {
+    "SHIRYO_TITLE": "Shirushi (staging)",
+    "SHIRYO_SITE_URL": "https://shiryo-studio-staging.na-kamura-1263.workers.dev",
+    "SHIRYO_LEGACY_HOSTS": "",
+    "SHIRYO_GOOGLE_CLIENT_ID": "1092565082851-dc50e9v4j4el50ulm477pg92pmv2kv0j.apps.googleusercontent.com",
+    "SHIRYO_ALLOWED_EMAIL_DOMAINS": ""
+  }
+}

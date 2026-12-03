@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Shirushi">
+  <!-- 兄弟アプリ「古文書くずし字OCR」と同じ発想。あちらは「くずし字の払い」、
+       こちらは**花押の一画**（交差する結びのある筆致）にして、並べた時に見分けが付くようにする。 -->
+  <rect width="64" height="64" rx="14" fill="#0b8bee"/>
+  <!-- 花押の主画: 上から下へ抜けて跳ね上げる -->
+  <path d="M16 18 C 30 24, 38 30, 26 38 C 18 43, 26 48, 46 46"
+        fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+  <!-- 交差する横一文字（花押に特徴的な結び） -->
+  <path d="M20 30 L 46 26" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+  <!-- 墨だまり -->
+  <circle cx="47.5" cy="46" r="4" fill="#ffcd00"/>
+</svg>

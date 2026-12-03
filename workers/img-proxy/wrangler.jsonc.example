@@ -1,0 +1,19 @@
+{
+  // 画像 CORS プロキシの設定 — **配備先ごとの雛形**。
+  // このファイルを `wrangler.jsonc` に上書きコピーしてから ALLOWED_HOSTS を埋める。
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "shiryo-studio-img-proxy",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-07-26",
+  "observability": {
+    "enabled": true
+  },
+  "vars": {
+    // 中継を許可する画像配信元。先頭 "*." でサブドメインワイルドカード。
+    // **開放プロキシにしない**ため、必要なホストだけをここに足していく運用にする
+    // (空のままだと画像を 1 枚も読めないので、最初に配信元を列挙すること)。
+    "ALLOWED_HOSTS": "<*.example.ac.jp,iiif.example.org>",
+    // アプリのオリジン。"*" なら全許可。本番はアプリのドメインに絞る。
+    "ALLOWED_ORIGINS": "*"
+  }
+}

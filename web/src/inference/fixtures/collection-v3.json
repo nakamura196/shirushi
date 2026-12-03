@@ -1,0 +1,12 @@
+{
+  "@context": "http://iiif.io/api/presentation/3/context.json",
+  "id": "https://y.org/iiif/collection.json",
+  "type": "Collection",
+  "label": { "en": ["Collection v3"], "ja": ["コレクション"] },
+  "items": [
+    { "id": "https://y.org/iiif/m1/manifest.json", "type": "Manifest", "label": { "ja": ["史料1"] } },
+    { "id": "https://y.org/iiif/inner/collection.json", "type": "Collection", "label": { "en": ["Inner"] } },
+    { "id": "https://y.org/iiif/m2/manifest.json", "type": "Manifest", "label": { "none": ["m2"] } },
+    { "id": "https://y.org/iiif/canvas/1", "type": "Canvas", "label": { "en": ["not a manifest"] } }
+  ]
+}

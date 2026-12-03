@@ -1,0 +1,37 @@
+Shirushi / Shirushi (shiryo-studio)
+Copyright 2026 Satoru Nakamura
+
+This product includes software developed for the collaborative proofreading of
+characters and kaō (cursive signatures) in Japanese historical documents.
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+---
+
+## このリポジトリに含まれないもの
+
+**モデルの重みと学習データセットは、このリポジトリのライセンスの対象外。**
+アプリは実行時に配信元 (既定では Hugging Face) から取得するだけで、
+このリポジトリには 1 バイトも入っていない。**利用条件は各配布元のものが適用される**ので、
+自分の環境へ配備する前に必ず配布元のカードを読むこと。
+
+| 何を | どこから | 確認先 |
+|---|---|---|
+| 文字検出 (YOLO 系 ONNX) | 配信元は `NEXT_PUBLIC_MODEL_URL_TEMPLATE` で差し替え可 | 各モデルのカード |
+| 単字認識 (Metom ViT 派生) | 同上 | Metom は Apache-2.0。派生モデルのカードで再確認すること |
+| 学習に使った字形データセット | CODH ほか | 配布元の利用条件 (再配布・改変・帰属表示の可否) |
+
+推論まわりのコード (`web/src/inference/`) は、同じ作者による `kuzushiji-web` を
+土台にしている。
+
+## このリポジトリに含まれるデータ
+
+| 何を | どこから | 利用条件 |
+|---|---|---|
+| `web/public/data/unihan-jiten.json`（親字 → 音読み・訓読み・大漢和コードの表。くずし字字典の形式の書き出しが使う） | Unicode の Unihan データベース（`kJapaneseOn` / `kJapaneseKun` / `kMorohashi`）を `scripts/build_unihan_jiten.py` でかなに直して抜き出したもの | Unicode License v3。許諾文は同じフォルダの `UNICODE-LICENSE.txt` |
+
+## 配備した人が足すべきもの
+
+このアプリは**画像を保存しない**（登録するのは URL と寸法・ハッシュだけ）。
+そのため、表示される画像の権利は配信元にある。公開プロジェクトを外部に見せる場合は、
+プロジェクトの `attribution` 欄に**画像の出典と利用条件**を書くこと。

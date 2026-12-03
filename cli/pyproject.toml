@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "shiryo-studio-cli"
+version = "0.1.0"
+description = "Shirushi (Shirushi) の一括インポート / 学習データ書き出し CLI"
+requires-python = ">=3.10"
+# 依存なし。REST を叩くだけなので標準ライブラリで足りる。
+dependencies = []
+
+[project.optional-dependencies]
+# --probe (画像を取得して寸法を測る) を使う時だけ必要
+probe = ["pillow>=10"]
+dev = ["pytest>=8"]
+
+[project.scripts]
+shiryo-studio = "kuzushiji_studio.cli:main"
+
+[tool.setuptools]
+packages = ["kuzushiji_studio"]

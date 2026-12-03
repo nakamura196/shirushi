@@ -1,0 +1,75 @@
+{
+  // 注記スタジオ (Anno Studio) の Cloudflare Workers 設定 — OpenNext ビルド。
+  // **Worker 名・D1 名は `shiryo-studio` のまま**（2026-09-17 に表示名だけ改めた）。
+  // ドメインは 2026-10-04 に anno-studio.ldas.jp へ移した。旧ドメインは転送のために残す。
+  // Docs: https://opennext.js.org/cloudflare
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "shiryo-studio",
+  "keep_names": false,
+
+  // OpenNext が Worker 本体と静的アセットを .open-next/ に出す。
+  "main": ".open-next/worker.js",
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+
+  // nodejs_compat は OpenNext の必須要件。加えて本アプリはセッション Cookie の
+  // HMAC 署名に node:crypto を使う。
+  "compatibility_date": "2026-07-26",
+  "compatibility_flags": ["nodejs_compat"],
+
+  // カスタムドメイン。ゾーンが同じ Cloudflare アカウントにあれば、
+  // DNS レコードと証明書は wrangler が用意する。
+  // **OAuth のリダイレクト URI はドメインごとに登録が要る**ので、
+  // ここを変えたら Google 側にも同じ URL を足すこと。
+  // 旧ドメイン (shiryo-studio) は外さない。外すと古いリンクが転送されずに切れる。
+  // 転送そのものは src/middleware.ts (vars の SHIRYO_LEGACY_HOSTS を見る)。
+  "routes": [
+    { "pattern": "anno-studio.ldas.jp", "custom_domain": true },
+    { "pattern": "shiryo-studio.ldas.jp", "custom_domain": true }
+  ],
+
+  "observability": {
+    "enabled": true
+  },
+
+  // --- D1 -------------------------------------------------------------------
+  // Worker からは env.DB として見える (src/storage/index.ts がリクエストごとに読む)。
+  // マイグレーションは ./migrations。
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "shiryo-studio",
+      "database_id": "b183798e-b930-44d5-afc7-4730ad80d09a",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  // --- 秘密でない設定 --------------------------------------------------------
+  //
+  // **ここの 4 つは配備先ごとに変わる値**（ドメイン・D1 の id・OAuth クライアント ID・
+  // 画像プロキシの URL）。別のアカウントへ配備する時はここだけ書き換える。
+  // アプリのコード側にオリジンやアカウント名を直書きしないこと。
+  // 秘密情報はここに書かない。`wrangler secret put` で入れる:
+  //   wrangler secret put SHIRYO_SESSION_SECRET
+  //   wrangler secret put SHIRYO_GOOGLE_CLIENT_SECRET
+  //   wrangler secret put SHIRYO_FIREBASE_API_KEY   (任意。メールのログインリンク)
+  "vars": {
+    "SHIRYO_TITLE": "注記スタジオ",
+    // 自分のオリジン。canonical / OGP / sitemap が使う。
+    "SHIRYO_SITE_URL": "https://anno-studio.ldas.jp",
+    // ここに来たアクセスは SHIRYO_SITE_URL の同じパスへ転送する (カンマ区切り)。
+    "SHIRYO_LEGACY_HOSTS": "shiryo-studio.ldas.jp",
+    // Google OAuth のクライアント ID (公開されるもの。秘密は CLIENT_SECRET の方)
+    "SHIRYO_GOOGLE_CLIENT_ID": "1092565082851-dc50e9v4j4el50ulm477pg92pmv2kv0j.apps.googleusercontent.com",
+    // 所属を限定したい場合のみ設定 (カンマ区切り)。空なら誰でもログインできる。
+    "SHIRYO_ALLOWED_EMAIL_DOMAINS": "",
+    // 画像 CORS プロキシ (workers/img-proxy) をデプロイして得た URL
+    // **NEXT_PUBLIC_* はここに書いても効かない。** Next はビルド時に値を
+    // 焼き込むので、wrangler の実行時 vars では届かない。ブラウザ側で使う値は
+    // ビルド前に環境変数として渡すこと (npm run deploy:cf が .env.production を読む)。
+    // ここに置いてあるのは配備先を 1 箇所で見渡せるようにするための控え。
+    "NEXT_PUBLIC_IMAGE_PROXY_BASE": "https://shiryo-studio-img-proxy.na-kamura-1263.workers.dev"
+  }
+}

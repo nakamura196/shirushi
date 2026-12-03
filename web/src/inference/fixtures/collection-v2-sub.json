@@ -1,0 +1,11 @@
+{
+  "@context": "http://iiif.io/api/presentation/2/context.json",
+  "@id": "https://x.org/iiif/sub/collection.json",
+  "@type": "sc:Collection",
+  "label": "Sub",
+  "members": [
+    { "@id": "https://x.org/iiif/c/manifest.json", "@type": "sc:Manifest", "label": "Book C" },
+    { "@id": "https://x.org/iiif/a/manifest.json", "@type": "sc:Manifest", "label": "Book A again" },
+    { "@id": "https://x.org/iiif/top/collection.json", "@type": "sc:Collection", "label": "Loop back" }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "userId": "FirebaseUidAbc123",
+  "annotations": [
+    {
+      "manifestId": "https://example.org/iiif/m1/manifest.json",
+      "items": [
+        {
+          "id": "0d1b6f0b3c8e4f9a2b7d5c1e6a8f3b9d4c2e7a1f5b8d3c6e9a2f4b7d1c5e8a3f_0:11111111-1111-4111-8111-111111111111",
+          "motivation": "commenting",
+          "type": "Annotation",
+          "body": { "type": "TextualBody", "value": "<p>百鬼夜行</p>" },
+          "target": {
+            "selector": [
+              { "type": "FragmentSelector", "value": "xywh=100,200,300,400" },
+              {
+                "type": "SvgSelector",
+                "value": "<svg xmlns='http://www.w3.org/2000/svg'><path xmlns=\"http://www.w3.org/2000/svg\" d=\"M 100.00000,600.00000 L 100.00000,200.00000 L 400.00000,200.00000 L 400.00000,600.00000 Z\"></svg>"
+              }
+            ],
+            "source": {
+              "id": "https://example.org/iiif/m1/canvas/1",
+              "partOf": { "id": "https://example.org/iiif/m1/manifest.json", "type": "Manifest" },
+              "type": "Canvas"
+            }
+          },
+          "metadata": [{ "label": "種別", "value": "朱" }],
+          "tags": ["OCR"],
+          "userName": null,
+          "manifestId": "https://example.org/iiif/m1/manifest.json",
+          "canvasId": "https://example.org/iiif/m1/canvas/1",
+          "userId": "FirebaseUidAbc123",
+          "created": "2026-01-02T03:04:05.000Z",
+          "modified": "2026-02-03T04:05:06.000Z"
+        },
+        {
+          "id": "0d1b6f0b3c8e4f9a2b7d5c1e6a8f3b9d4c2e7a1f5b8d3c6e9a2f4b7d1c5e8a3f_0:22222222-2222-4222-8222-222222222222",
+          "motivation": "commenting",
+          "type": "Annotation",
+          "body": { "type": "TextualBody", "value": "傾いた文字" },
+          "target": {
+            "selector": [
+              { "type": "FragmentSelector", "value": "xywh=9030,15591,1232,244" },
+              {
+                "type": "SvgSelector",
+                "value": "<svg xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M 9034.61 15828.17 L 10261.06 15835.12 L 10262.08 15596.18 L 9030.33 15590.72 Z\" /></svg>"
+              }
+            ],
+            "source": {
+              "id": "https://example.org/iiif/m1/canvas/1",
+              "partOf": { "id": "https://example.org/iiif/m1/manifest.json", "type": "Manifest" },
+              "type": "Canvas"
+            }
+          },
+          "userName": null,
+          "manifestId": "https://example.org/iiif/m1/manifest.json",
+          "canvasId": "https://example.org/iiif/m1/canvas/1",
+          "userId": "FirebaseUidAbc123",
+          "created": "2026-01-02T03:04:05.000Z",
+          "modified": "2026-01-02T03:04:05.000Z"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "Studio": {
+    "notes": {
+      "toolRect": "Note (rect)",
+      "toolPolygon": "Note (polygon)",
+      "hintRect": "Drag to draw a note rectangle, then write its text in the panel on the right.",
+      "hintPolygon": "Click the vertices one by one; click the first point or press Enter to close. For rotated text use 4 points: the text's top-left, bottom-left, bottom-right, top-right (if you go round the other way, the order is fixed with the first point as top-left). Backspace removes the last point, Esc cancels.",
+      "layer": "Notes",
+      "panel": "Selected note",
+      "shapeRect": "Rectangle",
+      "shapePolygon": "Polygon ({n} points)",
+      "rotation": "Rotation {deg}°",
+      "body": "Text",
+      "bodyPlaceholder": "Write the text",
+      "formatHtml": "Formatted",
+      "formatPlain": "Plain",
+      "formatHint": "Formatted text keeps only simple formatting (bold, italic, links and the like) when saved.",
+      "bold": "Bold",
+      "italic": "Italic",
+      "link": "Link",
+      "linkPrompt": "Link URL (https://…)",
+      "save": "Save text",
+      "saved": "Saved",
+      "metadata": "Fields",
+      "label": "Label",
+      "value": "Value",
+      "addRow": "Add a field",
+      "removeRow": "Remove",
+      "tags": "Tags",
+      "tagPlaceholder": "Type a tag and press Enter",
+      "removeTag": "Remove {tag}",
+      "delete": "Delete this note",
+      "empty": "(no text)",
+      "count": "{n} notes on this image",
+      "fieldsHint": "Labels are suggested from the project's \"Per note\" fields."
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "Studio": {
+    "gallery": {
+      "title": "切り出した画像の一覧",
+      "chars": "文字",
+      "kaos": "対象",
+      "all": "すべて",
+      "unreadOnly": "未読のみ",
+      "verifiedOnly": "確認済のみ",
+      "empty": "表示する文字がありません。",
+      "emptyKaos": "表示する対象がありません。",
+      "size": "大きさ",
+      "showLabels": "読みを表示",
+      "openInEditor": "エディタで開く",
+      "countChars": "字",
+      "countKaos": "点",
+      "legend": "枠の色",
+      "unnamed": "人物未記入",
+      "toEditor": "エディタ",
+      "source": "出典画像",
+      "link": "切り出した画像の一覧",
+      "exemplarOnly": "手本のみ",
+      "markNote": "見本として残された数です。点にはならず、貢献の集計には入りません。",
+      "showNames": "名前を表示"
+    }
+  }
+}

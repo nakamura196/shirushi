@@ -1,0 +1,16 @@
+--
+-- 0035: canvas ids become random; idempotency moves to (source_id, key)
+--
+-- Canvas ids used to be sha256(iiif_canvas_id || image_url)[:20] (see the comment on canvases.id
+-- in 0001, which cannot be changed). That made them global: two projects registering the same
+-- public manifest collided (HTTP 500), and the same manifest added twice to one project moved
+-- the canvases from the first source to the second.
+--
+-- New canvases get random UUIDs (uid() in storage/d1/shared.ts). Existing canvases keep their
+-- 20-hex ids: ids are opaque everywhere, so no rewrite is needed.
+--
+-- "Sending the same canvases again does not duplicate" is now this rule: within one source there
+-- is at most one canvas per key, key = iiif_canvas_id if present, else image_url.
+-- Cost: one extra index entry, i.e. +1 row written per canvas insert (and per update that
+-- changes the key) on D1.
+CREATE UNIQUE INDEX idx_canvases_source_key ON canvases(source_id, COALESCE(iiif_canvas_id, image_url));

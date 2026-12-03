@@ -1,0 +1,33 @@
+{
+  "Studio": {
+    "text": {
+      "title": "Transcription",
+      "empty": "No transcription yet.",
+      "sourceOfTruth": "The character boxes remain the source of truth. Edits here are not written back to them.",
+      "generate": "Draft from the characters",
+      "generateHint": "The draft is a plain concatenation in reading order. It has no line breaks, because the character layer does not record them.",
+      "draft": "Draft",
+      "draftDiscard": "Discard draft",
+      "unreadNote": "□ marks characters that have no reading yet. Only their position is kept.",
+      "charCount": "{n} characters",
+      "unreadCount": "{n} unread",
+      "stale": "The character layer changed after this draft was made. Regenerating replaces what you wrote here.",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Saved",
+      "conflict": "Someone else saved this transcription. Reload it and save again.",
+      "reload": "Reload",
+      "readOnly": "You have read-only access.",
+      "revision": "Revision",
+      "originGenerated": "Generated from characters",
+      "originManual": "Written by hand"
+    },
+    "review": {
+      "kind": {
+        "text": {
+          "edit": "saved a transcription"
+        }
+      }
+    }
+  }
+}

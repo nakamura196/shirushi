@@ -1,0 +1,10 @@
+{
+  "@context": "http://iiif.io/api/presentation/3/context.json",
+  "id": "https://y.org/iiif/inner/collection.json",
+  "type": "Collection",
+  "label": { "en": ["Inner"] },
+  "items": [
+    { "id": "https://y.org/iiif/m3/manifest.json", "type": "Manifest", "label": { "en": ["m3"] } },
+    { "id": "https://y.org/iiif/m4/manifest.json", "type": "Manifest", "label": { "en": ["m4"] } }
+  ]
+}
