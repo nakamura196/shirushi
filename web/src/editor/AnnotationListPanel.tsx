@@ -61,7 +61,7 @@ export function toRows(
   // 枠は確かめる順 (機械が「違う」と言ったものが先)。Tab / Enter で送る順と同じ。
   const b: Row[] = reviewOrder(kaos).map((k) => {
     // ラベルは「クラス名 or 属性値」。複数クラスなら呼び出し側がクラス名に直した値を渡す。
-    const value = k.person || (unnamed ?? '（人物未入力）');
+    const value = k.person || (unnamed ?? '（未入力）');
     return {
       sel: { kind: 'kao', id: k.id } as const,
       b: k.b,

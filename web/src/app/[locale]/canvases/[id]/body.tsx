@@ -204,16 +204,13 @@ export async function CanvasPageBody({
     /*
      * 注記の一覧で、値が空の領域に出す文字列。
      *
-     * 何も設定していないプロジェクトでは**従来の「（人物未入力）」のまま**にする
-     * (0015 / 0016 と同じ作法)。複数クラスなら入れるのは種類なので「（種類未選択）」、
-     * 語彙だけ設定してあるなら設定した属性名で呼ぶ。顔プロジェクトで
-     * 「（人物未入力）」と出ていたのを直すための出し分け。
+     * 複数クラスなら入れるのは種類なので「（種類未選択）」、それ以外は属性欄の見出しで呼ぶ
+     * (既定は「メモ」、花押のプロジェクトは 0039 で「人物（差出人）」)。
+     * 未設定のプロジェクトにだけ出ていた「（人物未入力）」は、既定の呼び名を中立にしたので外した。
      */
     regionUnnamed: m
       ? t('editor.regionNoClass')
-      : g
-        ? (t.raw('editor.regionNoValue') as string).replace('{attr}', attr)
-        : t('editor.regionUnnamed'),
+      : (t.raw('editor.regionNoValue') as string).replace('{attr}', attr),
     rejectNote: g ? g.rejectNote : t('editor.rejectNote'),
     rejectUndo: t('editor.rejectUndo'),
     rejectUndoAction: t('editor.rejectUndoAction'),
@@ -258,7 +255,7 @@ export async function CanvasPageBody({
     // 読みの欄を探し回ることになる (逆も同じ)。
     hintSelect:
       task.layers.chars && task.layers.regions
-        ? t('editor.hintSelect')
+        ? (t.raw('editor.hintSelect') as string).replace('{attr}', attr)
         : task.layers.chars
           ? t('editor.hintSelectChars')
           : t('editor.hintSelectRegions'),
