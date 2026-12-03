@@ -54,7 +54,10 @@ export async function GalleryPageBody({
     countChars: t('gallery.countChars'),
     countKaos: t('gallery.countKaos'),
     legend: t('gallery.legend'),
-    unnamed: t('gallery.unnamed'),
+    // 値が空の切り出しに出す語。エディタの一覧 (canvases/[id]/body.tsx の regionUnnamed) と同じ規則。
+    unnamed: task.multiClass
+      ? t('editor.regionNoClass')
+      : (t.raw('editor.regionNoValue') as string).replace('{attr}', vocab.attr),
     provenance: {
       auto: t('provenance.auto'),
       imported: t('provenance.imported'),

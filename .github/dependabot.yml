@@ -21,6 +21,11 @@ updates:
       semver-major-days: 30
       semver-minor-days: 7
       semver-patch-days: 3
+    # typescript-eslint (via eslint-config-next) accepts only TypeScript <6.1, so a major bump
+    # cannot even install (PR #8, 2026-12). Drop this once typescript-eslint supports the new major.
+    ignore:
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
 
   # 画像 CORS プロキシ (Cloudflare Worker)。**ここが監視から漏れていた。**
   # 本体の依存は wrangler だけだが、その孫依存 (miniflare / undici / sharp) に

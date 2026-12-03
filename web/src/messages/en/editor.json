@@ -56,7 +56,7 @@
       "wholePhoto": "Whole photo (click a box to select it)",
       "groupAuto": "Automatic:",
       "countSummary": "{chars} characters · {kaos} objects",
-      "hintSelect": "Click a box to edit its reading or person on the right. Drag a box edge to resize it.",
+      "hintSelect": "Click a box to edit its reading or {attr} on the right. Drag a box edge to resize it.",
       "hintChar": "Drag on the image to draw a box around a character, then type its reading on the right.",
       "hintKao": "Drag on the image to draw a box around an object, then fill in its fields on the right.",
       "hintPan": "Drag to move the image. Use the mouse wheel to zoom.",
@@ -168,7 +168,6 @@
         "To add a missing one, choose the draw tool and drag over the image.",
         "When you are done, press “Request review” at the top right."
       ],
-      "regionUnnamed": "(no person recorded)",
       "regionNoValue": "(no {attr})",
       "regionNoClass": "(no type chosen)",
       "rejectUndo": "Press the chosen reason again to undo the rejection.",

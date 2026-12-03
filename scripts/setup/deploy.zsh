@@ -139,13 +139,16 @@ fi
 
 # --- 5. 本体を配備する --------------------------------------------------------
 #
-# deploy:cf は .env.production を読んでから OpenNext ビルドを回す。
-# **ここを素の `opennextjs-cloudflare deploy` に置き換えないこと。**
-# .env.local が .env.production より優先されるので、開発機のローカル URL が
-# 本番に焼き込まれる (実際に一度やっている)。
-if step 5 "本体 (Next.js → Worker) を配備する"; then
+# The production app is the Vite SPA plus the Hono API Worker (workers/api), the same steps as
+# .github/workflows/deploy.yml. The old Next.js → Worker build (OpenNext, `deploy:cf`) was removed.
+# Note: steps 1–4 still assume D1; production now uses Turso (docs/TURSO.md).
+if step 5 "本体 (SPA + API Worker) を配備する"; then
   cd "$ROOT/web"
-  run npm run deploy:cf
+  run npm ci
+  run npm run spa:build
+  cd "$ROOT/workers/api"
+  run npm ci
+  run npx wrangler deploy --config wrangler.studio.jsonc --var "SHIRYO_BUILD:$(git rev-parse HEAD)"
 fi
 
 print -P "\n%F{green}完了。%f 最後に次を確かめてください:"
