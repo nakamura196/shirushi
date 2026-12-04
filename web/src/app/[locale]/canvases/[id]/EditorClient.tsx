@@ -1668,6 +1668,20 @@ export function EditorClient({
     [focus, initialChars, initialKaos],
   );
 
+  // 選んだ行を URL の ?char= に書く (外したら消す)。開くときの ?char= と揃え、
+  // 再読み込み・URL の共有で同じ行に戻れるようにする。?tool= と同じく replaceState で履歴を増やさない。
+  // 開いた直後、?char= の行がまだ選ばれていない間は消さない。
+  const selCharId = selection?.kind === 'char' ? selection.id : null;
+  useEffect(() => {
+    const u = new URL(window.location.href);
+    const cur = u.searchParams.get('char');
+    if (cur === selCharId) return;
+    if (selCharId === null && focus?.kind === 'char' && !focused.current) return;
+    if (selCharId === null) u.searchParams.delete('char');
+    else u.searchParams.set('char', selCharId);
+    window.history.replaceState(window.history.state, '', u);
+  }, [selCharId, focus]);
+
   /**
    * 描く道具。**使わない層の道具は出さない** (migrations/0016)。
    * 顔プロジェクトに「文字の枠を描く」が並んでいると、押した人は文字の層に
