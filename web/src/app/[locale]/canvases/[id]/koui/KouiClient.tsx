@@ -58,7 +58,7 @@ interface Row {
   text: string;
   autoText: string;
   provenance: Provenance;
-  /** 取り消したときに戻す読み。読み込んだ時点で未確認なら text、fixed なら autoText。 */
+  /** 取り消したときに戻す読み。読み込んだ時点で未確認なら text、fixed なら shownText ?? autoText。 */
   baseText: string;
   /** 取り消したときに戻す出所。読み込んだ時点で fixed なら imported とみなす。 */
   baseProvenance: Provenance;
@@ -110,7 +110,8 @@ function toRow(c: CharAnnotation): Row {
   return {
     id: c.id,
     text: c.text,
-    autoText: c.autoText ?? c.text,
+    // 「もとの読み」= 確認する人に最初に見せた読み。shownText が無ければ取り込んだ読み (autoText)。
+    autoText: c.shownText ?? c.autoText ?? c.text,
     provenance: c.provenance,
     ...baseOf(c),
     b: c.b,

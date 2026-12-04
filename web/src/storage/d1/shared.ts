@@ -275,6 +275,7 @@ export const toChar = (r: any): CharAnnotation => ({
   provenance: r.provenance,
   // 機械の元の値 (migration 0006)。矩形は 4 列とも同時に入るので auto_x1 の有無で判定する。
   autoText: r.auto_text ?? null,
+  shownText: r.shown_text ?? null,
   autoB: r.auto_x1 == null ? null : [r.auto_x1, r.auto_y1, r.auto_x2, r.auto_y2],
   // 1 字ごとの項目 (migration 0021)。壊れた JSON は null にして画面ごと落とさない。
   attrs: deserializeCharAttrs(r.attrs),

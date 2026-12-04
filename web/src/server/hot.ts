@@ -48,9 +48,11 @@ export async function patchChar(req: Request, ctx: ApiContext, id: string): Prom
       409,
     );
   }
-  const patch: { b?: [number, number, number, number]; text?: string } = {};
+  const patch: { b?: [number, number, number, number]; text?: string; shownText?: string | null } = {};
   if (body.b !== undefined) patch.b = requireBox(body.b, 'b');
   if (typeof body.t === 'string') patch.text = body.t;
+  // 確認前に見せていた読み (migration 0040)。機械の一括処理の後始末で埋める。null で消せる。
+  if (typeof body.shownText === 'string' || body.shownText === null) patch.shownText = body.shownText;
   /*
    * 出所を「確かめた (fixed)」以外にする指定。**確認の取り消しのためだけに使う。**
    * 校異の確認画面 (workflow 'koui') で「元に戻す」を押すと、読みを機械の値へ戻し、
@@ -73,13 +75,15 @@ export async function patchChar(req: Request, ctx: ApiContext, id: string): Prom
       throw e;
     }
   }
-  if (patch.b === undefined && patch.text === undefined && attrsPatch === undefined) {
-    throw new HttpError(400, 'b・t・attrs のどれかが必要です');
+  if (patch.b === undefined && patch.text === undefined && patch.shownText === undefined && attrsPatch === undefined) {
+    throw new HttpError(400, 'b・t・shownText・attrs のどれかが必要です');
   }
 
   let char = before;
-  if (patch.b !== undefined || patch.text !== undefined) {
-    char = (await ctx.repo.updateChar(id, { ...patch, provenance: st }, ctx.user.id)) ?? before;
+  if (patch.b !== undefined || patch.text !== undefined || patch.shownText !== undefined) {
+    // shownText だけの更新は読みを確かめたことにならないので、出所を動かさない。
+    const shownOnly = patch.b === undefined && patch.text === undefined;
+    char = (await ctx.repo.updateChar(id, { ...patch, provenance: shownOnly ? before.provenance : st }, ctx.user.id)) ?? before;
     await ctx.repo.logActivity(canvas.projectId, ctx.user.id, [
       {
         canvasId: before.canvasId,

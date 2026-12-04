@@ -1,0 +1,15 @@
+-- 0040: chars に「確認する人に最初に見せた読み」(shown_text) を足す
+--
+-- 校異の確認画面は「直した」を `text <> auto_text` で数える。ところが 2026-11-14 の機械の一括処理
+-- (印の位置 ●｜ の補正) が、取り込んだ読み (auto_text) を残したまま text だけを約 1,674 行で書き換えた。
+-- 確認する人が見ているのは text なので、何も変えずに「合っている」を押しても、その行が
+-- 「直した」と表示され、集計 (canvases.n_changed / koui_tally) にも数えられていた。
+--
+-- auto_text は研究のための「取り込んだ読み」なので書き換えない。代わりに、
+-- 「機械の処理が import の後に text を変えた場合の、確認前に見せていた読み」を別の列に持つ。
+-- 「直した」の基準は COALESCE(shown_text, auto_text, text) になる。
+--
+-- NULL = 機械の処理は import の後に text を変えていない (基準は auto_text のまま)。
+-- 既存の行の埋め戻しは、この migration では行わない。一括補正のログから別に行う
+-- (行ごとの値が要るため。埋めたあとは projectTallyStatements で集計を数え直す)。
+ALTER TABLE chars ADD COLUMN shown_text TEXT;
