@@ -62,6 +62,21 @@ const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
 /** 中継サイズの上限 (100 MB)。IIIF の原寸でもこれを超えることはまず無い。 */
 const MAX_BYTES = 100 * 1024 * 1024;
 
+/** 通ったバイト数が max を超えたら、ストリームをエラーで止める。 */
+function limitBytes(max: number): TransformStream<Uint8Array, Uint8Array> {
+  let seen = 0;
+  return new TransformStream({
+    transform(chunk, controller) {
+      seen += chunk.byteLength;
+      if (seen > max) {
+        controller.error(new Error("image exceeds the size limit"));
+        return;
+      }
+      controller.enqueue(chunk);
+    },
+  });
+}
+
 function isAllowedContentType(contentType: string | null): boolean {
   const base = (contentType ?? "").split(";")[0].trim().toLowerCase();
   return ALLOWED_CONTENT_TYPES.has(base);
@@ -148,6 +163,7 @@ export async function handleProxy(
   env: Env,
   cache: ProxyCache,
   userAgent = "shiryo-studio-img-proxy/1.0 (+https://github.com/hi-ut)",
+  maxBytes = MAX_BYTES,
 ): Promise<Response> {
   const origin = request.headers.get("Origin");
   const cors = corsHeaders(env, origin);
@@ -228,9 +244,13 @@ export async function handleProxy(
     return deny(415, `対応していない種類は中継しません (${ct || "content-type 不明"})。`, env, origin);
   }
   const len = Number(res.headers.get("Content-Length") ?? "0");
-  if (len > MAX_BYTES) {
+  if (len > maxBytes) {
+    await res.body?.cancel();
     return deny(413, "画像が大きすぎます。", env, origin);
   }
+  // Content-Length は無いことも偽ることもある。流れたバイト数でも数え、上限を超えたら打ち切る
+  // (打ち切った応答はキャッシュにも残らない)。
+  const body = res.body?.pipeThrough(limitBytes(maxBytes)) ?? null;
 
   const headers = new Headers();
   headers.set("Content-Type", ct);
@@ -240,7 +260,7 @@ export async function handleProxy(
   headers.set("Cache-Control", "public, max-age=86400, s-maxage=604800");
   for (const [k, v] of Object.entries(SECURITY_HEADERS)) headers.set(k, v);
 
-  const cacheable = new Response(res.body, { status: 200, headers });
+  const cacheable = new Response(body, { status: 200, headers });
   cache.put(cacheKey, cacheable.clone());
 
   for (const [k, v] of Object.entries(cors)) headers.set(k, v);

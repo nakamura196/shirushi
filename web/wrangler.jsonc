@@ -4,7 +4,11 @@
   // ドメインは 2026-10-04 に anno-studio.ldas.jp へ移した。旧ドメインは転送のために残す。
   // Docs: https://opennext.js.org/cloudflare
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "shiryo-studio",
+  // 2026-12-03: renamed from `shiryo-studio` (the production Worker's name) and the routes removed.
+  // This file is kept only for local tools (`npm run db:local`, src/migrate/anno/cli.ts).
+  // Under the old name, `wrangler deploy` here replaced production with the retired Next app.
+  // Production is deployed from workers/api/wrangler.studio.jsonc (docs/DEPLOYMENT.md).
+  "name": "shiryo-studio-next-retired",
   "keep_names": false,
 
   // OpenNext が Worker 本体と静的アセットを .open-next/ に出す。
@@ -19,16 +23,6 @@
   "compatibility_date": "2026-07-26",
   "compatibility_flags": ["nodejs_compat"],
 
-  // カスタムドメイン。ゾーンが同じ Cloudflare アカウントにあれば、
-  // DNS レコードと証明書は wrangler が用意する。
-  // **OAuth のリダイレクト URI はドメインごとに登録が要る**ので、
-  // ここを変えたら Google 側にも同じ URL を足すこと。
-  // 旧ドメイン (shiryo-studio) は外さない。外すと古いリンクが転送されずに切れる。
-  // 転送そのものは src/middleware.ts (vars の SHIRYO_LEGACY_HOSTS を見る)。
-  "routes": [
-    { "pattern": "anno-studio.ldas.jp", "custom_domain": true },
-    { "pattern": "shiryo-studio.ldas.jp", "custom_domain": true }
-  ],
 
   "observability": {
     "enabled": true
