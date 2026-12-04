@@ -1486,15 +1486,31 @@ export interface HelpRequest extends Comment {
 /** Which holds the past-holds page asks for. */
 export type HoldStatus = 'open' | 'resolved' | 'all';
 
-/** One hold with everything the past-holds page shows (/projects/:id/holds). */
-export interface HoldThread extends HelpRequest {
+/** One hold as the past-holds list shows it (/projects/:id/holds): where it is, no replies. */
+export interface HoldSummary extends HelpRequest {
   sourceId: string | null;
   /** The row's text now. `null` when the row has been deleted. */
   rowText: string | null;
   /** 1-based row number on the page. `null` when the row has been deleted. */
   rowNumber: number | null;
+  /** The newest of: the hold, its latest reply, its resolution. */
+  lastActivityAt: string;
+}
+
+/** One hold with its replies (GET /api/v1/projects/:id/holds lists these). */
+export interface HoldThread extends HoldSummary {
   /** Replies, oldest first. */
   replies: Comment[];
+}
+
+/** One hold for its own page (/projects/:id/holds/:holdId): the thread, plus what is needed to show the row's image. */
+export interface HoldDetail extends HoldThread {
+  /** The row's box in canvas pixels. `null` when the row has been deleted. */
+  rowBox: BBox | null;
+  imageUrl: string;
+  /** Canvas size in pixels (the box's coordinate space). */
+  imageWidth: number;
+  imageHeight: number;
 }
 
 /** A hold the user took part in that has a reply they have not read yet. */
@@ -1589,6 +1605,10 @@ export interface SocialRepo {
    * Includes resolved ones unless `status` says otherwise.
    */
   listHoldThreads(projectId: string, opts: { status: HoldStatus; limit: number }): Promise<HoldThread[]>;
+  /** The same holds in the same order, without replies (the list page). */
+  listHoldSummaries(projectId: string, opts: { status: HoldStatus; limit: number }): Promise<HoldSummary[]>;
+  /** One hold with its replies. `null` unless `holdId` is a hold (root, asks help) in this project. */
+  getHoldDetail(projectId: string, holdId: string): Promise<HoldDetail | null>;
   /** 印の付け外し。二重押しは主キーで防いでいる（印の種類ごとに 1 人 1 回）。 */
   toggleMark(input: {
     projectId: string;

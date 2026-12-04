@@ -18,7 +18,7 @@ import type { AddView } from '@/lib/views/add';
 import type { ExportView } from '@/lib/views/export';
 import type { GalleryView } from '@/lib/views/gallery';
 import type { GuidelinesView } from '@/lib/views/guidelines';
-import type { HoldsView } from '@/lib/views/holds';
+import type { HoldDetailView, HoldsView } from '@/lib/views/holds';
 import type { KouiAdminView } from '@/lib/views/koui-admin';
 import type { ProjectView } from '@/lib/views/project';
 import type { ReviewView } from '@/lib/views/review';
@@ -179,6 +179,11 @@ export function routes(locale: string): RouteObject[] {
         page('projects/:id/holds', async (a) => {
           const { HoldsPageBody } = await import('@/app/[locale]/projects/[id]/holds/body');
           return HoldsPageBody(body(await getView<HoldsView>(ui(a, `projects/${id(a)}/holds`), a.signal), a));
+        }),
+        page('projects/:id/holds/:holdId', async (a) => {
+          const { HoldPageBody } = await import('@/app/[locale]/projects/[id]/holds/[holdId]/body');
+          const path = `projects/${id(a)}/holds/${encodeURIComponent(a.params.holdId)}`;
+          return HoldPageBody(body(await getView<HoldDetailView>(ui(a, path), a.signal), a));
         }),
         page('projects/:id/add', async (a) => {
           const { AddPageBody } = await import('@/app/[locale]/projects/[id]/add/body');

@@ -40,6 +40,9 @@ describe('GET /api/ui/projects/{id}/holds', () => {
     expect(body.holds).toHaveLength(1);
     expect(body.holds[0]).toMatchObject({ body: '迷った', userName: t.owner.name, rowText: null });
     expect(body.holds[0].resolvedAt).toBeTruthy();
+    // the list carries no replies; each hold's page has them
+    expect(body.holds[0].replies).toBeUndefined();
+    expect(body.holds[0].lastActivityAt).toBe(body.holds[0].resolvedAt);
   });
 
   it('shows a public project to anonymous viewers with names hidden', async () => {

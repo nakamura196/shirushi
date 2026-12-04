@@ -1,4 +1,4 @@
-/* 「これまでの保留」(HoldsList.tsx). Built on the koui home tokens (koui-home.css). */
+/* 「これまでの保留」: the list (HoldsList.tsx) and one hold ([holdId]/body.tsx). Built on the koui home tokens (koui-home.css). */
 .kh-past { --kp-hold: #fdf3d8; --kp-reply: #f6f1e4; }
 .dark .kh-past { --kp-hold: #2e2614; --kp-reply: #1a2533; }
 
@@ -9,8 +9,12 @@
 }
 .kp-filter-btn[aria-pressed='true'] { border-color: var(--k-accent); color: var(--k-accent); font-weight: 700; }
 
-.kp-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
-.kp-item { padding: 14px 16px; border-radius: 10px; background: var(--kp-hold); display: flex; flex-direction: column; gap: 8px; }
+.kp-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.kp-item { border-radius: 10px; background: var(--kp-hold); }
+.kp-link { display: flex; flex-direction: column; gap: 4px; padding: 10px 14px; color: inherit; text-decoration: none; border-radius: 10px; }
+.kp-link:hover, .kp-link:focus-visible { outline: 2px solid var(--k-accent); outline-offset: -2px; }
+.kp-link .kp-meta { margin: 0 0 0 auto; }
+.kp-q { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--k-ink); }
 .kp-item.is-resolved { background: transparent; border: 1px solid var(--k-line); }
 .kp-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
 .kp-where { font-family: var(--k-serif); font-weight: 700; }
@@ -23,7 +27,16 @@
 .kp-msg p { margin: 0; }
 .kp-body { white-space: pre-wrap; word-break: break-all; }
 .kp-meta { color: var(--k-muted); font-size: 0.8rem; margin-top: 2px; }
-.kp-replies { list-style: none; margin: 0 0 0 1.2em; padding: 0 0 0 12px; border-left: 2px solid var(--k-line); display: flex; flex-direction: column; gap: 8px; }
-.kp-resolution { margin: 0; padding: 8px 12px; border-radius: 6px; background: var(--kp-reply); border-left: 3px solid var(--k-ok); }
+.kp-back { color: var(--k-accent); text-decoration: none; }
+.kp-back:hover { text-decoration: underline; }
+.kp-rowcard { display: flex; flex-direction: column; gap: 10px; }
+.kp-rowcard .kp-open { margin-left: 0; align-self: flex-start; }
+.kp-rowbox { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.kp-crop { max-width: 100%; overflow-x: auto; }
+.kp-timeline { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.kp-timeline .kp-msg { padding: 10px 14px; border-radius: 8px; background: var(--kp-reply); }
+.kp-timeline .kp-msg.is-hold { background: var(--kp-hold); }
+.kp-timeline .kp-msg.is-resolution { background: transparent; border-left: 3px solid var(--k-ok); border-radius: 0 8px 8px 0; }
+.kp-timeline .kp-meta { margin: 0 0 4px; }
 
 @media (max-width: 600px) { .kp-open { margin-left: 0; width: 100%; } }

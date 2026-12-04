@@ -306,6 +306,45 @@ describe('これまでの保留', () => {
     expect(only.replies.map((r) => r.body)).toEqual(['a への返信']);
   });
 
+  it('一覧用は返信を付けず、最後に動いた日を返す', async () => {
+    const [r1] = await addRows(['一行目']);
+    const h = await hold(r1.id);
+    await repo.addComment({ projectId: project.id, canvasId, userId: owner.id, body: '返信', parentId: h.id });
+    const [s] = await repo.listHoldSummaries(project.id, { status: 'all', limit: 50 });
+    expect(s).toMatchObject({ id: h.id, rowText: '一行目', rowNumber: 1, replyCount: 1 });
+    expect('replies' in s).toBe(false);
+    const reply = (await repo.listComments(canvasId)).find((c) => c.parentId === h.id)!;
+    expect(s.lastActivityAt).toBe(reply.createdAt);
+    const resolved = await repo.setCommentResolved(h.id, true, owner.id, null);
+    const [after] = await repo.listHoldSummaries(project.id, { status: 'all', limit: 50 });
+    expect(after.lastActivityAt).toBe(resolved!.resolvedAt);
+  });
+
+  it('1 件の保留を、返信と行の枠と画像つきで返す。保留でないものは null', async () => {
+    const [r1] = await addRows(['一行目']);
+    const h = await hold(r1.id, '迷った');
+    const reply = await repo.addComment({ projectId: project.id, canvasId, userId: owner.id, body: '返信', parentId: h.id });
+    const d = await repo.getHoldDetail(project.id, h.id);
+    expect(d).toMatchObject({ id: h.id, body: '迷った', rowText: '一行目', rowNumber: 1, rowBox: [10, 10, 40, 40] });
+    expect(d!.replies.map((r) => r.body)).toEqual(['返信']);
+    expect(d!.imageUrl).toBeTruthy();
+    expect(d!.imageWidth).toBeGreaterThan(0);
+
+    expect(await repo.getHoldDetail(project.id, reply.id)).toBeNull();
+    expect(await repo.getHoldDetail(project.id, 'nope')).toBeNull();
+    expect(await repo.getHoldDetail('other-project', h.id)).toBeNull();
+    const plain = await comment({ body: 'ただのコメント' });
+    expect(await repo.getHoldDetail(project.id, plain.id)).toBeNull();
+  });
+
+  it('行が消された保留は、枠が null', async () => {
+    const [r1] = await addRows(['消す行']);
+    const h = await hold(r1.id);
+    await repo.deleteChar(r1.id);
+    const d = await repo.getHoldDetail(project.id, h.id);
+    expect(d).toMatchObject({ rowText: null, rowNumber: null, rowBox: null });
+  });
+
   it('他のプロジェクトのものは混ざらない', async () => {
     await hold('ch1');
     const other = await seedProject(repo, 'b');

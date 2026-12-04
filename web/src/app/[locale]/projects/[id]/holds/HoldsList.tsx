@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 
 import { Link } from '@/i18n/routing';
-import type { HoldThread } from '@/storage/types';
+import type { HoldSummary } from '@/storage/types';
 
 export type Filter = 'open' | 'resolved' | 'all';
 
@@ -14,14 +14,21 @@ const FILTERS: { key: Filter; label: string }[] = [
 ];
 
 const day = (iso: string | null) => (iso ? iso.slice(0, 10) : '');
-const who = (name: string) => `${name || '名前なし'} さん`;
 
 /**
- * The holds grouped by source (帖), with a filter. Filtering happens here, not in the URL,
+ * The holds grouped by source (帖), with a filter. One or two lines each; the replies are on each hold's page. Filtering happens here, not in the URL,
  * so the page has one address and every hold is already loaded. `initial` only picks the starting
  * filter (the project page links here with ?status=open).
  */
-export function HoldsList({ holds, initial = 'all' }: { holds: HoldThread[]; initial?: Filter }) {
+export function HoldsList({
+  holds,
+  projectId,
+  initial = 'all',
+}: {
+  holds: HoldSummary[];
+  projectId: string;
+  initial?: Filter;
+}) {
   const [filter, setFilter] = useState<Filter>(initial);
 
   const counts = useMemo(() => {
@@ -34,7 +41,7 @@ export function HoldsList({ holds, initial = 'all' }: { holds: HoldThread[]; ini
       filter === 'all' ? true : filter === 'open' ? !h.resolvedAt : !!h.resolvedAt,
     );
     // The server already orders by source, page and row; keep that order and cut it into sources.
-    const out: { key: string; title: string; holds: HoldThread[] }[] = [];
+    const out: { key: string; title: string; holds: HoldSummary[] }[] = [];
     for (const h of shown) {
       const key = h.sourceId ?? '';
       const last = out[out.length - 1];
@@ -81,7 +88,7 @@ export function HoldsList({ holds, initial = 'all' }: { holds: HoldThread[]; ini
           </h2>
           <ul className="kp-list">
             {g.holds.map((h) => (
-              <HoldItem key={h.id} hold={h} />
+              <HoldItem key={h.id} hold={h} projectId={projectId} />
             ))}
           </ul>
         </section>
@@ -90,51 +97,27 @@ export function HoldsList({ holds, initial = 'all' }: { holds: HoldThread[]; ini
   );
 }
 
-function HoldItem({ hold: h }: { hold: HoldThread }) {
-  const deleted = h.rowText === null;
-  const href = `/canvases/${h.canvasId}${!deleted && h.targetId ? `?char=${h.targetId}` : ''}`;
+/** One line on where and how it stands, one line of the question. The whole item opens the hold's page. */
+function HoldItem({ hold: h, projectId }: { hold: HoldSummary; projectId: string }) {
+  const firstLine = h.body.split('\n').find((l) => l.trim() !== '') ?? '';
   return (
     <li className={`kp-item${h.resolvedAt ? ' is-resolved' : ''}`}>
-      <div className="kp-head">
-        <span className="kp-where">
-          {h.canvasLabel}
-          {h.rowNumber !== null && <> {h.rowNumber} 行目</>}
+      <Link className="kp-link" href={`/projects/${projectId}/holds/${h.id}`}>
+        <span className="kp-head">
+          <span className="kp-where">
+            {h.canvasLabel}
+            {h.rowNumber !== null && <> {h.rowNumber} 行目</>}
+          </span>
+          <span className={`kp-state${h.resolvedAt ? ' is-resolved' : ''}`}>
+            {h.resolvedAt ? '解決済み' : '未解決'}
+          </span>
+          <span className="kp-meta">
+            {h.replyCount > 0 ? `返信 ${h.replyCount} 件・` : ''}
+            {day(h.lastActivityAt)}
+          </span>
         </span>
-        <span className={`kp-state${h.resolvedAt ? ' is-resolved' : ''}`}>
-          {h.resolvedAt ? `解決済み ${day(h.resolvedAt)}` : '未解決'}
-        </span>
-        <Link className="kp-open" href={href}>
-          {deleted ? 'この頁を開く →' : 'この行を開く →'}
-        </Link>
-      </div>
-
-      {deleted ? (
-        <p className="kp-row kp-row-gone">この行は消されました</p>
-      ) : (
-        <p className="kp-row">{h.rowText || '（空の行）'}</p>
-      )}
-
-      <div className="kp-msg">
-        <p className="kp-body">{h.body}</p>
-        <p className="kp-meta">
-          {who(h.userName)}・{day(h.createdAt)}
-        </p>
-      </div>
-
-      {h.replies.length > 0 && (
-        <ul className="kp-replies">
-          {h.replies.map((r) => (
-            <li key={r.id} className="kp-msg">
-              <p className="kp-body">{r.body}</p>
-              <p className="kp-meta">
-                {who(r.userName)}・{day(r.createdAt)}
-              </p>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {h.resolution && <p className="kp-resolution">決め方: {h.resolution}</p>}
+        <span className="kp-q">{firstLine}</span>
+      </Link>
     </li>
   );
 }

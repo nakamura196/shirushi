@@ -18,6 +18,8 @@ import type {
   MarkKind,
   MarkTarget,
   HoldStatus,
+  HoldDetail,
+  HoldSummary,
   HoldThread,
   SocialRepo,
   UnreadThread,
@@ -48,6 +50,50 @@ const toComment = (r: any): Comment => ({
 /** 名前を引くために毎回 users を JOIN する。件数が小さいので素直に。 */
 const SELECT = `SELECT c.*, ${publicNameSql('u')} AS user_name
                   FROM comments c LEFT JOIN users u ON u.id = c.user_id`;
+
+/** Holds (root comments that ask for help) with where they are: page, source, row. */
+const HOLD_FROM = `FROM comments c
+             JOIN canvases cv ON cv.id = c.canvas_id
+             LEFT JOIN sources s ON s.id = cv.source_id
+             LEFT JOIN chars ch ON ch.id = c.target_id AND c.target_kind = 'char'`;
+/** By source, page, row; then oldest first. */
+const HOLD_ORDER =
+  'COALESCE(s.sort_order, 0), s.created_at, cv.sort_order, cv.id, ch.reading_order, c.created_at, c.rowid';
+
+/** SELECT and WHERE for holds in one project (first bind parameter: the project id). */
+function holdQuery(status: HoldStatus) {
+  const statusSql =
+    status === 'open' ? ' AND c.resolved_at IS NULL'
+    : status === 'resolved' ? ' AND c.resolved_at IS NOT NULL'
+    : '';
+  return {
+    where: `c.project_id = ? AND c.asks_help = 1 AND c.parent_id IS NULL${statusSql}`,
+    select: `SELECT c.*, ${publicNameSql('u')} AS user_name, cv.label AS canvas_label, cv.source_id,
+                    cv.image_url, cv.width AS image_width, cv.height AS image_height,
+                    COALESCE(s.title, '') AS source_title,
+                    ch.text AS row_text, ch.x1 AS row_x1, ch.y1 AS row_y1, ch.x2 AS row_x2, ch.y2 AS row_y2,
+                    CASE WHEN ch.id IS NULL THEN NULL ELSE
+                      (SELECT COUNT(*) FROM chars c2
+                        WHERE c2.canvas_id = ch.canvas_id AND c2.reading_order < ch.reading_order) + 1
+                    END AS row_number,
+                    (SELECT COUNT(*) FROM comments r WHERE r.parent_id = c.id) AS reply_count,
+                    MAX(c.created_at, COALESCE(c.resolved_at, ''),
+                        COALESCE((SELECT MAX(r.created_at) FROM comments r WHERE r.parent_id = c.id), '')) AS last_activity_at
+               ${HOLD_FROM}
+               LEFT JOIN users u ON u.id = c.user_id`,
+  };
+}
+
+const toHoldSummary = (r: any): HoldSummary => ({
+  ...toComment(r),
+  canvasLabel: r.canvas_label,
+  sourceTitle: r.source_title,
+  sourceId: r.source_id ?? null,
+  replyCount: r.reply_count ?? 0,
+  rowText: r.row_text ?? null,
+  rowNumber: r.row_number ?? null,
+  lastActivityAt: r.last_activity_at,
+});
 
 export function createSocialRepo(db: D1Database): SocialRepo {
   const find = async (id: string): Promise<Comment | null> => {
@@ -207,39 +253,15 @@ export function createSocialRepo(db: D1Database): SocialRepo {
     },
 
     async listHoldThreads(projectId: string, opts: { status: HoldStatus; limit: number }): Promise<HoldThread[]> {
-      const statusSql =
-        opts.status === 'open' ? ' AND c.resolved_at IS NULL'
-        : opts.status === 'resolved' ? ' AND c.resolved_at IS NOT NULL'
-        : '';
       // The same WHERE picks the holds and (as a subquery) their replies, so no id list is bound
       // (D1 / Turso allow at most 100 bind parameters).
-      const holdWhere = `c.project_id = ? AND c.asks_help = 1 AND c.parent_id IS NULL${statusSql}`;
-      const order = 'COALESCE(s.sort_order, 0), s.created_at, cv.sort_order, cv.id, ch.reading_order, c.created_at, c.rowid';
-      const from = `FROM comments c
-             JOIN canvases cv ON cv.id = c.canvas_id
-             LEFT JOIN sources s ON s.id = cv.source_id
-             LEFT JOIN chars ch ON ch.id = c.target_id AND c.target_kind = 'char'`;
+      const q = holdQuery(opts.status);
       const [holds, replies] = await db.batch([
-        db
-          .prepare(
-            `SELECT c.*, ${publicNameSql('u')} AS user_name, cv.label AS canvas_label, cv.source_id,
-                    COALESCE(s.title, '') AS source_title,
-                    ch.text AS row_text,
-                    CASE WHEN ch.id IS NULL THEN NULL ELSE
-                      (SELECT COUNT(*) FROM chars c2
-                        WHERE c2.canvas_id = ch.canvas_id AND c2.reading_order < ch.reading_order) + 1
-                    END AS row_number,
-                    (SELECT COUNT(*) FROM comments r WHERE r.parent_id = c.id) AS reply_count
-               ${from}
-               LEFT JOIN users u ON u.id = c.user_id
-              WHERE ${holdWhere}
-              ORDER BY ${order} LIMIT ?`,
-          )
-          .bind(projectId, opts.limit),
+        db.prepare(`${q.select} WHERE ${q.where} ORDER BY ${HOLD_ORDER} LIMIT ?`).bind(projectId, opts.limit),
         db
           .prepare(
             `${SELECT}
-              WHERE c.parent_id IN (SELECT c.id ${from} WHERE ${holdWhere} ORDER BY ${order} LIMIT ?)
+              WHERE c.parent_id IN (SELECT c.id ${HOLD_FROM} WHERE ${q.where} ORDER BY ${HOLD_ORDER} LIMIT ?)
               ORDER BY c.created_at, c.rowid`,
           )
           .bind(projectId, opts.limit),
@@ -252,15 +274,36 @@ export function createSocialRepo(db: D1Database): SocialRepo {
         repliesOf.set(c.parentId!, list);
       }
       return ((holds.results ?? []) as any[]).map((r) => ({
-        ...toComment(r),
-        canvasLabel: r.canvas_label,
-        sourceTitle: r.source_title,
-        sourceId: r.source_id ?? null,
-        replyCount: r.reply_count ?? 0,
-        rowText: r.row_text ?? null,
-        rowNumber: r.row_number ?? null,
+        ...toHoldSummary(r),
         replies: repliesOf.get(r.id) ?? [],
       }));
+    },
+
+    async listHoldSummaries(projectId: string, opts: { status: HoldStatus; limit: number }): Promise<HoldSummary[]> {
+      const q = holdQuery(opts.status);
+      const { results } = await db
+        .prepare(`${q.select} WHERE ${q.where} ORDER BY ${HOLD_ORDER} LIMIT ?`)
+        .bind(projectId, opts.limit)
+        .all();
+      return ((results ?? []) as any[]).map(toHoldSummary);
+    },
+
+    async getHoldDetail(projectId: string, holdId: string): Promise<HoldDetail | null> {
+      const q = holdQuery('all');
+      const [hold, replies] = await db.batch([
+        db.prepare(`${q.select} WHERE ${q.where} AND c.id = ?`).bind(projectId, holdId),
+        db.prepare(`${SELECT} WHERE c.parent_id = ? ORDER BY c.created_at, c.rowid`).bind(holdId),
+      ]);
+      const r = ((hold.results ?? []) as any[])[0];
+      if (!r) return null;
+      return {
+        ...toHoldSummary(r),
+        replies: ((replies.results ?? []) as any[]).map(toComment),
+        rowBox: r.row_x1 === null || r.row_x1 === undefined ? null : [r.row_x1, r.row_y1, r.row_x2, r.row_y2],
+        imageUrl: r.image_url,
+        imageWidth: r.image_width,
+        imageHeight: r.image_height,
+      };
     },
 
     async toggleMark(input): Promise<{ marked: boolean; count: number }> {

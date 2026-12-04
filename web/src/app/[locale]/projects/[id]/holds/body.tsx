@@ -9,7 +9,8 @@ import '../koui/koui-home.css';
 import './holds.css';
 
 /**
- * 「これまでの保留」: every hold in the project, open and resolved, with the replies and how it was settled.
+ * 「これまでの保留」: every hold in the project, open and resolved, one or two lines each.
+ * Each opens its own page (holds/[holdId]) with the row, the replies and how it was settled.
  *
  * Holds used to vanish from view once resolved, and the discussion with them. Kept here by source (帖),
  * they work as worked examples next to the guidelines: someone unsure about a row can look up how a
@@ -33,7 +34,7 @@ export async function HoldsPageBody({
           <p className="kh-note">{project.title}</p>
           <h1>これまでの保留</h1>
           <p className="kh-desc">
-            迷って保留にした行と、そのあとのやり取り、どう決めたかの記録です。同じところで迷ったときの手本になります。
+            迷って保留にした行の一覧です。押すと、そのあとのやり取りと、どう決めたかを読めます。同じところで迷ったときの手本になります。
           </p>
           <div className="kh-actions">
             <Link className="kh-sub" href={`/projects/${id}`}>
@@ -48,7 +49,7 @@ export async function HoldsPageBody({
         </div>
       </section>
 
-      <HoldsList holds={holds} initial={parseFilter(searchParams.status)} />
+      <HoldsList holds={holds} projectId={id} initial={parseFilter(searchParams.status)} />
 
       {truncated && (
         <p className="kh-note">
