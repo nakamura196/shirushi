@@ -1106,8 +1106,9 @@ export function openApiSpec(origin: string) {
           tags: ['annotations'],
           summary: '文字を修正 (読み・矩形は provenance が fixed になる)',
           description:
-            '`b` (矩形) / `t` (読み) / `attrs` (1 字ごとの項目の値) のどれかを渡す。' +
-            '**`attrs` だけを渡した時は provenance を動かさない** (区分を付けても読みを確かめたことにはならないため)。' +
+            '`b` (矩形) / `t` (読み) / `shownText` / `attrs` (1 字ごとの項目の値) のどれかを渡す。' +
+            '`shownText` は機械の処理が取り込みの後に読みを変えた行で、確認する人に最初に見せていた読み (null で消す)。「直した」の基準になる。' +
+            '**`attrs` だけ、または `shownText` だけを渡した時は provenance を動かさない** (区分を付けても読みを確かめたことにはならないため)。' +
             '`attrs` は `{ 項目名: 値 }` の変更で、値が null か空ならその項目を消す。',
           requestBody: {
             required: true,
@@ -1118,6 +1119,7 @@ export function openApiSpec(origin: string) {
                   properties: {
                     b: bbox,
                     t: { type: 'string', description: '読み' },
+                    shownText: { type: ['string', 'null'], description: '確認前に見せていた読み (migration 0040)' },
                     attrs: { $ref: '#/components/schemas/CharAttrsPatch' },
                   },
                 },

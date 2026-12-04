@@ -24,7 +24,7 @@ import { levelOf } from '@/domain/koui-level';
 import { publicNameSql } from './shared';
 
 const CHECKED = "ch.provenance IN ('fixed', 'rejected')";
-const CHANGED = "(ch.text <> COALESCE(ch.auto_text, ch.text) OR ch.provenance = 'rejected')";
+const CHANGED = "(ch.text <> COALESCE(ch.shown_text, ch.auto_text, ch.text) OR ch.provenance = 'rejected')";
 
 /** これより新しい札が生きている。 */
 const claimFresh = () => new Date(Date.now() - KOUI_CLAIM_MINUTES * 60_000).toISOString();
@@ -279,7 +279,7 @@ export function createKouiRepo(db: D1Database): KouiRepo {
   async function kouiFixes(projectId: string): Promise<KouiFix[]> {
     const { results } = await db
       .prepare(
-        `SELECT cv.label, s.title, ch.attrs, ch.auto_text, ch.text, ch.provenance, cv.id AS canvas_id,
+        `SELECT cv.label, s.title, ch.attrs, ch.auto_text, ch.shown_text, ch.text, ch.provenance, cv.id AS canvas_id,
                 ch.updated_by, ch.updated_at
            FROM chars ch JOIN canvases cv ON cv.id = ch.canvas_id JOIN sources s ON s.id = cv.source_id
           WHERE ch.project_id = ? AND ${CHECKED} AND ${CHANGED}
@@ -299,7 +299,7 @@ export function createKouiRepo(db: D1Database): KouiRepo {
         sourceTitle: r.title,
         group: a['群'] ?? '',
         line: a['行'] ?? '',
-        before: r.auto_text ?? '',
+        before: r.shown_text ?? r.auto_text ?? '',
         after: r.provenance === 'rejected' ? '' : r.text,
         canvasId: r.canvas_id,
         updatedBy: r.updated_by ?? null,

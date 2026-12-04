@@ -506,6 +506,12 @@ export interface CharAnnotation {
    */
   autoText: string | null;
   /**
+   * 機械の処理が取り込みの後に `text` を書き換えた行で、確認する人に最初に見せていた読み (migration 0040)。
+   * 「直した」の基準は `shownText ?? autoText ?? text`。`null` = 取り込み後に機械は text を変えていない。
+   * `autoText` (取り込んだ読み) は研究用に残すので、ここに分けて持つ。
+   */
+  shownText: string | null;
+  /**
    * 人が矩形を動かした場合の、動かす前 (= モデルが出した) 位置。
    * 動かしていなければ `null` — その時は `b` がそのまま機械の値。
    */
@@ -1371,7 +1377,7 @@ export interface AnnotationsRepo {
   addChar(canvasId: string, input: CharInput, userId: string): Promise<CharAnnotation>;
   updateChar(
     id: string,
-    patch: { b?: BBox; text?: string; provenance?: Provenance },
+    patch: { b?: BBox; text?: string; shownText?: string | null; provenance?: Provenance },
     userId: string,
   ): Promise<CharAnnotation | null>;
   /**

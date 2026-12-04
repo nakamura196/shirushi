@@ -41,3 +41,23 @@ describe('undoSave', () => {
     expect(undoSave({ ...c, ...baseOf(c) })).toEqual({ t: 'かくて—かくて○陽', st: 'imported' });
   });
 });
+
+describe('shownText (migration 0040)', () => {
+  // auto_text = imported reading A, shown_text = what the reviewer saw (B), text = B.
+  const bulk = { text: 'B', autoText: 'A', shownText: 'B', provenance: 'fixed' as const };
+
+  it('undo of a row loaded as checked goes back to what the reviewer was shown', () => {
+    expect(baseOf(bulk)).toEqual({ baseText: 'B', baseProvenance: 'imported' });
+  });
+
+  it('without shownText the baseline is still the imported reading', () => {
+    expect(baseOf({ text: 'B', autoText: 'A', provenance: 'fixed' })).toEqual({
+      baseText: 'A',
+      baseProvenance: 'imported',
+    });
+  });
+
+  it('an unchecked row keeps its current text as the baseline', () => {
+    expect(baseOf({ ...bulk, provenance: 'imported' })).toEqual({ baseText: 'B', baseProvenance: 'imported' });
+  });
+});

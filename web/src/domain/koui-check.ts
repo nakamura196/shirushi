@@ -5,6 +5,10 @@
  * rewritten it before anyone looked (the bulk mark-position fix of 2026-11-14 changed `text`
  * and kept `autoText`). The reviewer sees `text`, so "correct" must save `text`.
  * Until 2026-11-30 it saved `autoText`, which silently undid the machine fix on 51 rows.
+ *
+ * `shownText` (migration 0040) is the reading the reviewer was shown before anyone checked it,
+ * when a machine pass changed `text` after import. The baseline for "changed" and for undo is
+ * `shownText ?? autoText ?? text`; `autoText` itself stays the imported reading for research.
  */
 
 import type { Provenance } from '@/storage/types';
@@ -30,13 +34,18 @@ export function undoSave(r: CheckRow): { t: string; st: Provenance } {
 }
 
 /** Starting values of baseText / baseProvenance for a row as loaded from the server. */
-export function baseOf(c: { text: string; autoText?: string | null; provenance: Provenance }): {
+export function baseOf(c: {
+  text: string;
+  autoText?: string | null;
+  shownText?: string | null;
+  provenance: Provenance;
+}): {
   baseText: string;
   baseProvenance: Provenance;
 } {
   // A row already checked when loaded: its unchecked reading is not known here, so fall back to
-  // the imported one (same as before 2026-11-30).
+  // what the reviewer was shown (shownText), else the imported one (same as before 2026-11-30).
   if (c.provenance === 'fixed')
-    return { baseText: c.autoText ?? c.text, baseProvenance: 'imported' };
+    return { baseText: c.shownText ?? c.autoText ?? c.text, baseProvenance: 'imported' };
   return { baseText: c.text, baseProvenance: c.provenance };
 }

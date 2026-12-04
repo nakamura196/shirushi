@@ -216,6 +216,32 @@ describe('前もって数えた進み具合', () => {
     expect(p.workers).toMatchObject([{ userId: other, checked: 1, changed: 1 }]);
   });
 
+  it('機械の処理で text が変わった行 (shown_text) は、見せた読みのまま確かめても「直した」に数えない', async () => {
+    const [a, b, c] = await repo.listChars(s.canvasId);
+    // 取り込み時の読み auto_text = 'A'、機械の処理の後 text = shown_text = 'B' (一括処理済みの行)
+    const bulk = async (id: string) => {
+      await db.prepare("UPDATE chars SET auto_text = 'A', text = 'B', shown_text = 'B' WHERE id = ?").bind(id).run();
+    };
+    await bulk(a.id);
+    await bulk(b.id);
+    await bulk(c.id);
+    await repo.updateChar(a.id, { text: 'B', provenance: 'fixed' }, s.owner.id); // そのまま確かめた
+    await repo.updateChar(b.id, { text: 'A', provenance: 'fixed' }, s.owner.id); // 取り込み時の読みへ戻した
+    await repo.updateChar(c.id, { text: 'C', provenance: 'fixed' }, s.owner.id); // 別の読みへ直した
+    const p = await repo.kouiProgress(s.project.id, 30, s.owner.id);
+    expect(p.sources[0]).toMatchObject({ checked: 3, changed: 2 });
+    // auto_text は動かない
+    expect((await repo.findChar(a.id))?.autoText).toBe('A');
+  });
+
+  it('shownText だけを渡しても、読みも出所も動かない', async () => {
+    const [a] = await repo.listChars(s.canvasId);
+    const before = await repo.findChar(a.id);
+    const after = await repo.updateChar(a.id, { shownText: 'X', provenance: before!.provenance }, s.owner.id);
+    expect(after).toMatchObject({ shownText: 'X', text: before!.text, provenance: before!.provenance });
+    expect((await repo.updateChar(a.id, { shownText: null, provenance: before!.provenance }, s.owner.id))?.shownText).toBeNull();
+  });
+
   it('字の表から数え直した値と一致する', async () => {
     const chars = [...(await repo.listChars(s.canvasId)), ...(await repo.listChars(c2))];
     await repo.updateChar(chars[0].id, { provenance: 'fixed' }, s.owner.id);
@@ -224,7 +250,7 @@ describe('前もって数えた進み具合', () => {
     const direct = await db
       .prepare(
         `SELECT updated_by AS u, COUNT(*) AS n,
-                SUM(text <> COALESCE(auto_text, text) OR provenance = 'rejected') AS c
+                SUM(text <> COALESCE(shown_text, auto_text, text) OR provenance = 'rejected') AS c
            FROM chars WHERE project_id = ? AND provenance IN ('fixed', 'rejected')
           GROUP BY updated_by ORDER BY updated_by`,
       )

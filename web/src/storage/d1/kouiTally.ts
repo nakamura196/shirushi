@@ -14,7 +14,7 @@ import type { D1Database, D1PreparedStatement } from '@cloudflare/workers-types'
 import { levelCaseSql } from '@/domain/koui-level';
 
 export const CHECKED_SQL = "provenance IN ('fixed', 'rejected')";
-export const CHANGED_SQL = "(text <> COALESCE(auto_text, text) OR provenance = 'rejected')";
+export const CHANGED_SQL = "(text <> COALESCE(shown_text, auto_text, text) OR provenance = 'rejected')";
 
 /** コマの 2 つの欄を数え直す SET 句の断片。束縛するのは canvas_id を 2 回。 */
 export const CANVAS_TALLY_SET = `

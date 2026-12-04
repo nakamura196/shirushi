@@ -43,6 +43,16 @@ const patch = (body: unknown) => callJson(PATCH, { method: 'PATCH', params: { id
 
 const activity = () => t.repo.listActivity(t.project.id, t.canvasId, 50);
 
+describe('shownText', () => {
+  it('shownText だけを渡すと、読みも出所も動かず shownText だけ入る (null で消せる)', async () => {
+    const { status, body } = await patch({ shownText: '侯B' });
+    expect(status).toBe(200);
+    expect(body.char).toMatchObject({ text: '侯', provenance: 'auto', autoText: '侯', shownText: '侯B' });
+    const cleared = await patch({ shownText: null });
+    expect(cleared.body.char.shownText).toBeNull();
+  });
+});
+
 describe('読みを直す', () => {
   it('直すと fixed になり、履歴が 1 件残る', async () => {
     const { status, body } = await patch({ t: '候' });

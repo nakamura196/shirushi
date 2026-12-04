@@ -573,7 +573,7 @@ export function createAnnotationsRepo(db: D1Database): AnnotationsRepo {
 
   async function updateChar(
     id: string,
-    patch: { b?: BBox; text?: string; provenance?: Provenance },
+    patch: { b?: BBox; text?: string; shownText?: string | null; provenance?: Provenance },
     userId: string,
   ): Promise<CharAnnotation | null> {
     const before = await db.prepare('SELECT * FROM chars WHERE id = ?').bind(id).first();
@@ -592,6 +592,10 @@ export function createAnnotationsRepo(db: D1Database): AnnotationsRepo {
     if (patch.text !== undefined) {
       cols.push('text = ?');
       vals.push(patch.text);
+    }
+    if (patch.shownText !== undefined) {
+      cols.push('shown_text = ?');
+      vals.push(patch.shownText);
     }
     // **auto_text はここで絶対に触らない。** 人が「侯」→「候」と直しても
     // モデルが出した「侯」を残すのがこの列の存在理由で、上書きした瞬間に
