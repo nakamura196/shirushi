@@ -208,7 +208,9 @@ button.kh-go:disabled { opacity: 0.7; cursor: wait; }
 .dark .kh-holds a { background: #3a2f14; }
 .dark .kh-holds a:hover { background: #4a3c1a; }
 .kh-hold-where { font-family: var(--k-serif); font-weight: 700; }
-.kh-hold-body { word-break: break-all; }
+.kh-hold-body { word-break: break-all; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.kh-holds-all { margin: 12px 0 0; font-size: 0.9rem; color: var(--k-muted); }
+.kh-holds-all a { font-weight: 700; }
 .kh-hold-who { color: var(--k-muted); font-size: 0.85rem; }
 @media (max-width: 600px) { .kh-holds a { grid-template-columns: 1fr; } }
 
