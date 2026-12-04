@@ -1,7 +1,10 @@
 import { Link } from '@/i18n/routing';
 import type { HoldsView } from '@/lib/views/holds';
 import type { SearchParams } from '@/lib/page-body';
-import { HoldsList } from './HoldsList';
+import { HoldsList, type Filter } from './HoldsList';
+
+/** ?status=open|resolved picks the starting filter; anything else shows all. */
+const parseFilter = (v: unknown): Filter => (v === 'open' || v === 'resolved' ? v : 'all');
 import '../koui/koui-home.css';
 import './holds.css';
 
@@ -14,6 +17,7 @@ import './holds.css';
  */
 export async function HoldsPageBody({
   view,
+  searchParams,
 }: {
   view: HoldsView;
   locale: string;
@@ -44,7 +48,7 @@ export async function HoldsPageBody({
         </div>
       </section>
 
-      <HoldsList holds={holds} />
+      <HoldsList holds={holds} initial={parseFilter(searchParams.status)} />
 
       {truncated && (
         <p className="kh-note">

@@ -11,6 +11,16 @@ import './koui-home.css';
  * 全体と帖ごとの進み具合、自分の今日・今週、週と月ごとの件数（合っていた／直した）、今週・今月の順位、直近の作業者。
  * 設定・参加者はそれぞれの画面 (/settings, /members)、人ごとの件数と書き出しは持ち主だけの管理の画面 (koui-admin) に置く。
  */
+/** How many open holds the project page lists; the rest are on /projects/:id/holds. */
+const HOLDS_SHOWN = 3;
+
+/** Holds with an unread reply first, then the newest. The list arrives oldest first. */
+function latestHolds<T extends { createdAt: string; unread?: boolean }>(holds: T[]): T[] {
+  return [...holds]
+    .sort((a, b) => Number(!!b.unread) - Number(!!a.unread) || b.createdAt.localeCompare(a.createdAt))
+    .slice(0, HOLDS_SHOWN);
+}
+
 export function KouiHome({
   projectId,
   title,
@@ -164,11 +174,10 @@ export function KouiHome({
         <section className="kh-card kh-holds">
           <h2>保留中の行（{holds.length}）</h2>
           <p className="kh-note">
-            迷って保留にした行です。押すと、その行を選んだ状態で頁が開きます。
-            解いたものとそのやり取りは<Link href={`/projects/${projectId}/holds`}>これまでの保留</Link>にあります。
+            迷って保留にした行のうち、新しいもの {Math.min(HOLDS_SHOWN, holds.length)} 件です。押すと、その行を選んだ状態で頁が開きます。
           </p>
           <ul>
-            {holds.map((h) => (
+            {latestHolds(holds).map((h) => (
               <li key={h.id}>
                 <Link href={`/canvases/${h.canvasId}?char=${h.targetId}`}>
                   <span className="kh-hold-where">
@@ -184,6 +193,10 @@ export function KouiHome({
               </li>
             ))}
           </ul>
+          <p className="kh-holds-all">
+            <Link href={`/projects/${projectId}/holds?status=open`}>保留をすべて見る（未解決 {holds.length} 件）→</Link>
+            {' '}解いたものとそのやり取りも、そこにあります。
+          </p>
         </section>
       )}
 

@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react';
 import { Link } from '@/i18n/routing';
 import type { HoldThread } from '@/storage/types';
 
-type Filter = 'open' | 'resolved' | 'all';
+export type Filter = 'open' | 'resolved' | 'all';
 
 const FILTERS: { key: Filter; label: string }[] = [
   { key: 'all', label: 'すべて' },
@@ -18,10 +18,11 @@ const who = (name: string) => `${name || '名前なし'} さん`;
 
 /**
  * The holds grouped by source (帖), with a filter. Filtering happens here, not in the URL,
- * so the page has one address and every hold is already loaded.
+ * so the page has one address and every hold is already loaded. `initial` only picks the starting
+ * filter (the project page links here with ?status=open).
  */
-export function HoldsList({ holds }: { holds: HoldThread[] }) {
-  const [filter, setFilter] = useState<Filter>('all');
+export function HoldsList({ holds, initial = 'all' }: { holds: HoldThread[]; initial?: Filter }) {
+  const [filter, setFilter] = useState<Filter>(initial);
 
   const counts = useMemo(() => {
     const open = holds.filter((h) => !h.resolvedAt).length;
