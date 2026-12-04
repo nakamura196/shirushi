@@ -43,6 +43,15 @@ describe('resolveBootLocale (as the Next middleware)', () => {
     expect(r.setCookie).toBe(set);
   });
 
+  it('never redirects to another host', () => {
+    const lang = { cookie: '', languages: ['ja'] };
+    for (const pathname of ['/ja//evil.example', '/ja/\\evil.example', '/ja///evil.example/x']) {
+      const r = resolveBootLocale({ pathname, rest: '', ...lang }, 'ja').redirect!;
+      expect(r.startsWith('/')).toBe(true);
+      expect(new URL(r, 'https://shirushi.ldas.jp').host).toBe('shirushi.ldas.jp');
+    }
+  });
+
   it('keeps the query and hash on a redirect', () => {
     const lang = { cookie: '', languages: ['en'] };
     expect(resolveBootLocale({ pathname: '/login', rest: '?x=1#a', ...lang }, 'ja').redirect).toBe('/en/login?x=1#a');
