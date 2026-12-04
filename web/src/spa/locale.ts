@@ -75,7 +75,9 @@ export function resolveBootLocale(input: BootInput, defaultLocale: Locale = DEFA
     const locale = first;
     const setCookie = sync(locale);
     if (locale === defaultLocale) {
-      const stripped = pathname.slice(locale.length + 1) || '/';
+      // Keep exactly one leading slash: `/ja//evil.example` must not become `//evil.example`,
+      // which the browser reads as another host (open redirect).
+      const stripped = '/' + pathname.slice(locale.length + 1).replace(/^[/\\]+/, '');
       return { locale, redirect: stripped + rest, setCookie };
     }
     return { locale, setCookie };
