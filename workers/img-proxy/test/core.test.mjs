@@ -153,3 +153,37 @@ test("キャッシュに残った SVG は返さない", async () => {
   assert.equal(res.status, 415);
   assert.equal(res.headers.get("X-Proxy-Cache"), null);
 });
+
+test("Content-Length の無い応答も、上限を超えたら途中で打ち切る", async () => {
+  const big = () => {
+    const chunk = new Uint8Array(10);
+    let n = 0;
+    const stream = new ReadableStream({
+      pull(c) {
+        if (n++ < 5) c.enqueue(chunk);
+        else c.close();
+      },
+    });
+    return new Response(stream, { status: 200, headers: { "Content-Type": "image/jpeg" } });
+  };
+  routes.set("https://a.example/big.jpg", big);
+  const puts = [];
+  const cache = { match: async () => undefined, put: (k, r) => puts.push(r) };
+  const req = new Request(`https://proxy.test/?url=${encodeURIComponent("https://a.example/big.jpg")}`);
+  const res = await handleProxy(req, env, cache, undefined, 25);
+  await assert.rejects(res.arrayBuffer());
+  await assert.rejects(puts[0].arrayBuffer());
+
+  routes.set("https://a.example/ok.jpg", big);
+  const ok = await handleProxy(
+    new Request(`https://proxy.test/?url=${encodeURIComponent("https://a.example/ok.jpg")}`), env, noCache, undefined, 50);
+  assert.equal((await ok.arrayBuffer()).byteLength, 50);
+});
+
+test("Content-Length が上限を超えていれば取らずに 413", async () => {
+  routes.set("https://a.example/huge.jpg", () =>
+    new Response("x", { status: 200, headers: { "Content-Type": "image/jpeg", "Content-Length": "1000" } }));
+  const res = await handleProxy(
+    new Request(`https://proxy.test/?url=${encodeURIComponent("https://a.example/huge.jpg")}`), env, noCache, undefined, 100);
+  assert.equal(res.status, 413);
+});
