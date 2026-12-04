@@ -1,13 +1,16 @@
 /**
- * The past-holds page (/projects/:id/holds). **The Next page and GET /api/ui/projects/:id/holds call the same function.**
+ * The past-holds pages. **The Next pages and GET /api/ui/projects/:id/holds[/:holdId] call the same functions.**
  *
- * Every hold in the project, open and resolved, with its replies and how it was settled.
- * The page groups them by source (帖) and filters them in the browser, so all of them come in one request.
+ * - The list (/projects/:id/holds): every hold in the project, open and resolved, one or two lines each,
+ *   no replies. The page groups them by source (帖) and filters them in the browser, so all come in one request.
+ * - One hold (/projects/:id/holds/:holdId): the row with its image, the question, the replies, how it was settled.
+ *
  * Worker names are hidden from outsiders here, before the data leaves the server (lib/worker-names.ts).
  */
 
+import { HttpError } from '@/auth/http-error';
 import { OUTSIDER_WORKER_LABEL, hideUserNames } from '@/lib/worker-names';
-import type { HoldStatus, HoldThread, Project } from '@/storage/types';
+import type { HoldDetail, HoldStatus, HoldSummary, HoldThread, Project } from '@/storage/types';
 import { viewerFlags, type ViewAccess, type ViewerFlags } from './access';
 
 /** Enough for any koui project so far; the page says so when it is reached. */
@@ -17,7 +20,7 @@ export interface HoldsView {
   viewer: ViewerFlags;
   project: Pick<Project, 'id' | 'title'>;
   hasGuidelines: boolean;
-  holds: HoldThread[];
+  holds: HoldSummary[];
   /** True when there may be more than `holds` (the limit was reached). */
   truncated: boolean;
 }
@@ -36,7 +39,12 @@ export async function listVisibleHolds(
 }
 
 export async function holdsView(a: ViewAccess): Promise<HoldsView> {
-  const holds = await listVisibleHolds(a, { status: 'all', limit: HOLDS_PAGE_LIMIT });
+  const seesMembers = viewerFlags(a).seesMembers;
+  const holds = hideUserNames(
+    await a.repo.listHoldSummaries(a.project.id, { status: 'all', limit: HOLDS_PAGE_LIMIT }),
+    seesMembers,
+    OUTSIDER_WORKER_LABEL,
+  );
   return {
     viewer: viewerFlags(a),
     project: { id: a.project.id, title: a.project.title },
@@ -44,4 +52,26 @@ export async function holdsView(a: ViewAccess): Promise<HoldsView> {
     holds,
     truncated: holds.length >= HOLDS_PAGE_LIMIT,
   };
+}
+
+export interface HoldDetailView {
+  viewer: ViewerFlags;
+  project: Pick<Project, 'id' | 'title'>;
+  hold: HoldDetail;
+}
+
+/** One hold with names hidden for viewers who may not see members. `null` when there is no such hold. */
+export async function getVisibleHold(a: ViewAccess, holdId: string): Promise<HoldDetail | null> {
+  const seesMembers = viewerFlags(a).seesMembers;
+  const hold = await a.repo.getHoldDetail(a.project.id, holdId);
+  if (!hold) return null;
+  const [named] = hideUserNames([hold], seesMembers, OUTSIDER_WORKER_LABEL);
+  return { ...named, replies: hideUserNames(hold.replies, seesMembers, OUTSIDER_WORKER_LABEL) };
+}
+
+/** Throws HttpError(404) when `holdId` is not a hold in the project. */
+export async function holdDetailView(a: ViewAccess, holdId: string): Promise<HoldDetailView> {
+  const hold = await getVisibleHold(a, holdId);
+  if (!hold) throw new HttpError(404, '保留が見つかりません');
+  return { viewer: viewerFlags(a), project: { id: a.project.id, title: a.project.title }, hold };
 }

@@ -687,6 +687,7 @@ export function openApiSpec(origin: string) {
             'Holds (comments with `asksHelp`) including resolved ones, each with its `replies` (oldest first), ' +
             '`resolution` note, the row\'s current text (`rowText`) and 1-based `rowNumber` on the page. ' +
             '`rowText` / `rowNumber` are null when the row has been deleted. ' +
+            '`lastActivityAt` is the newest of the hold, its latest reply and its resolution. ' +
             'Ordered by source, page and row (unlike `/help`, which is open holds oldest first). ' +
             'Public projects return it to non-members with `userName` replaced by a generic label.',
           parameters: [
@@ -698,6 +699,22 @@ export function openApiSpec(origin: string) {
             { name: 'limit', in: 'query', schema: { type: 'integer', default: 200, maximum: 1000 } },
           ],
           responses: { '200': { description: 'OK' }, '400': { description: 'Unknown status' } },
+        },
+      },
+      '/api/v1/projects/{id}/holds/{holdId}': {
+        parameters: [
+          { $ref: '#/components/parameters/Id' },
+          { name: 'holdId', in: 'path', required: true, schema: { type: 'string' } },
+        ],
+        get: {
+          tags: ['review'],
+          summary: 'One hold with replies and resolution',
+          description:
+            'The same fields as an item of `/holds` (with `replies` and `lastActivityAt`), plus the row\'s box ' +
+            '(`rowBox`, canvas pixels, null when the row has been deleted) and the page image ' +
+            '(`imageUrl`, `imageWidth`, `imageHeight`). 404 when `holdId` is not a hold in the project ' +
+            '(a reply or a plain comment). Names are hidden from non-members as in `/holds`.',
+          responses: { '200': { description: 'OK' }, '404': { description: 'No such hold' } },
         },
       },
       '/api/v1/canvases/{id}/comments': {

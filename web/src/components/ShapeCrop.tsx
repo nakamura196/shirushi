@@ -26,6 +26,7 @@ export function ShapeCrop({
   imageHeight,
   b,
   size = 96,
+  tight = false,
   alt = '',
 }: {
   imageUrl: string;
@@ -34,6 +35,8 @@ export function ShapeCrop({
   b: BBox;
   /** 表示する正方形の一辺 (px) */
   size?: number;
+  /** 正方形にせず、矩形の形のまま長い辺を size にする (細長い行を大きく見せるとき) */
+  tight?: boolean;
   alt?: string;
 }) {
   // IIIF のつもりで組み立てた URL が実は取れないこともある (info.json は
@@ -55,7 +58,7 @@ export function ShapeCrop({
   return (
     <div
       className="relative flex items-center justify-center overflow-hidden bg-neutral-100 dark:bg-neutral-900"
-      style={{ width: size, height: size }}
+      style={tight ? { width: w * fit, height: h * fit } : { width: size, height: size }}
     >
       {/*
         **矩形の外側を見せないこと。** 枠は正方形だが bbox は普通そうではないので、
