@@ -32,6 +32,8 @@
       "inviting": "Pending invitations",
       "revoke": "Revoke",
       "remove": "Remove",
+      "leave": "Leave this project",
+      "leaveConfirm": "Leave this project? To rejoin, the owner has to invite you again.",
       "role": "Role",
       "visibility": "Visibility",
       "private": "Private (members only)",

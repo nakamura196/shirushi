@@ -833,7 +833,12 @@ export function openApiSpec(origin: string) {
           description: '相手が未ログインでも招待できる。次にログインした時点でメンバーになる。',
           responses: { '200': { description: 'OK' }, '201': { description: '招待' } },
         },
-        delete: { tags: ['projects'], summary: 'メンバーを外す / 招待を取り消す', responses: { '200': { description: 'OK' } } },
+        delete: {
+          tags: ['projects'],
+          summary: 'メンバーを外す / 招待を取り消す',
+          description: 'owner は誰でも外せる。owner 以外のメンバーは、自分の userId を渡して自分だけ抜けられる。',
+          responses: { '200': { description: 'OK' } },
+        },
       },
       '/api/v1/canvases/{id}': {
         parameters: [{ $ref: '#/components/parameters/Id' }],
