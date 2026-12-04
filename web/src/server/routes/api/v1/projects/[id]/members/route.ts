@@ -49,13 +49,27 @@ export const POST = withAuth(async (req, ctx, route) => {
   return jsonResponse({ invites: await ctx.repo.listInvites(id) }, 201);
 });
 
-/** メンバーを外す / 招待を取り消す。 */
+/**
+ * メンバーを外す / 招待を取り消す。
+ *
+ * Any member may remove themselves (leave). Owners invite and add people without the other
+ * person's consent, so leaving must not depend on the owner.
+ */
 export const DELETE = withAuth(async (req, ctx, route) => {
   const { id } = await route.params;
-  const { project } = await requireProjectRole(ctx, id, 'owner');
   const params = new URL(req.url).searchParams;
-
   const userId = params.get('userId');
+
+  if (userId && userId === ctx.user.id) {
+    const { project } = await requireProjectRole(ctx, id, 'viewer');
+    if (userId === project.ownerId) {
+      throw new HttpError(400, 'オーナーは抜けられません。先に権限を移譲してください');
+    }
+    await ctx.repo.removeMember(id, userId);
+    return jsonResponse({ members: [] });
+  }
+
+  const { project } = await requireProjectRole(ctx, id, 'owner');
   if (userId) {
     if (userId === project.ownerId) {
       throw new HttpError(400, 'オーナーは外せません。先に権限を移譲してください');

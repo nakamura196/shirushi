@@ -10,6 +10,8 @@ export function MembersPanel({
   initialMembers,
   initialInvites,
   isOwner,
+  myId = null,
+  leftHref,
   labels,
   bare = false,
 }: {
@@ -18,6 +20,10 @@ export function MembersPanel({
   initialMembers: Member[];
   initialInvites: Invite[];
   isOwner: boolean;
+  /** The signed-in viewer's id; their own row gets a "leave" button (non-owners only). */
+  myId?: string | null;
+  /** Where to go after leaving (the project list). */
+  leftHref?: string;
   /** 外側の枠を描かない (呼び出し側が card の中に入れるとき) */
   bare?: boolean;
   labels: {
@@ -26,6 +32,8 @@ export function MembersPanel({
     inviting: string;
     revoke: string;
     remove: string;
+    leave?: string;
+    leaveConfirm?: string;
     role: string;
     /** 役割の日本語表記。内部の値 (editor 等) をそのまま出さないため。 */
     roles: Record<string, string>;
@@ -99,6 +107,26 @@ export function MembersPanel({
                     className="text-sm text-red-600 hover:underline dark:text-red-400"
                   >
                     {labels.remove}
+                  </button>
+                )}
+                {!isOwner && myId !== null && m.userId === myId && m.userId !== ownerId && labels.leave && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (labels.leaveConfirm && !window.confirm(labels.leaveConfirm)) return;
+                      void run(
+                        () =>
+                          api.del<{ members: Member[] }>(
+                            `/projects/${projectId}/members?userId=${encodeURIComponent(m.userId)}`,
+                          ),
+                        () => {
+                          if (leftHref) window.location.assign(leftHref);
+                        },
+                      );
+                    }}
+                    className="text-sm text-red-600 hover:underline dark:text-red-400"
+                  >
+                    {labels.leave}
                   </button>
                 )}
               </td>

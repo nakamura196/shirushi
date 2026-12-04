@@ -13,7 +13,7 @@ import '@/components/studio/studio-pages.css';
  * Shown to the same people who saw the members panel on the project page (viewer.seesMembers);
  * anyone else gets the not-found page. Loads the project view (GET /api/ui/projects/{id}?view=all).
  */
-export async function MembersPageBody({ view }: { view: ProjectView; locale: string; searchParams: SearchParams }) {
+export async function MembersPageBody({ view, locale }: { view: ProjectView; locale: string; searchParams: SearchParams }) {
   if (view.kind !== 'list' || !view.viewer.seesMembers) notFound();
   const t = await getTranslations('Studio');
   const { project, viewer } = view;
@@ -41,12 +41,16 @@ export async function MembersPageBody({ view }: { view: ProjectView; locale: str
           initialMembers={view.members}
           initialInvites={view.invites}
           isOwner={viewer.isOwner}
+          myId={view.myId}
+          leftHref={`/${locale}/projects`}
           labels={{
             invite: t('project.invite'),
             inviteHint: t('project.inviteHint'),
             inviting: t('project.inviting'),
             revoke: t('project.revoke'),
             remove: t('project.remove'),
+            leave: t('project.leave'),
+            leaveConfirm: t('project.leaveConfirm'),
             role: t('project.role'),
             roles: t.raw('projects.roles') as Record<string, string>,
           }}
