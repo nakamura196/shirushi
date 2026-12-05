@@ -11,7 +11,9 @@
 
     rekidai<vol>.jsonl  コマ 61 枚ぶんの注記（IMPORT_FORMAT §1）。文字 = 事前の一括検出の結果、
                         花押 = ここで検出したもの
-    meta<vol>.csv       資料情報（IMPORT_FORMAT §4.2）。史料ごと 2 項目、画像ごと 4〜5 項目
+    meta<vol>.csv       資料情報（IMPORT_FORMAT §4.2）。史料ごと 2 項目、画像ごと 6 項目を文書の数だけ。
+                        文書が 2 通以上のコマは同じ列名を繰り返し、「要確認」を付ける。
+                        字ごとの文書は決めない（終わりに表示する「要確認」のコマを人が分ける）
 
 登録は import.zsh（同じフォルダ）で行う。
 
@@ -137,7 +139,9 @@ def main() -> int:
     docs = {d["document_no"]: d for d in json.loads((ref / "data/shimazu_1_107.json").read_text())}
 
     rows = [json.loads(l) for l in (ref / f"data/detect/rekidai{a.vol}_top5.jsonl").read_text().splitlines() if l.strip()]
-    meta_rows = []
+    meta_rows: list[tuple[str, list[dict]]] = []
+    multi: list[str] = []      # 文書が 2 通以上のコマ
+    unmatched: list[str] = []  # どの文書にも MIN_DOC_CHARS 字に届かなかったコマ
     n_kao = n_named = n_chars = 0
     jsonl_path, csv_path = out / f"rekidai{a.vol}.jsonl", out / f"meta{a.vol}.csv"
     with jsonl_path.open("w") as f:
@@ -162,28 +166,42 @@ def main() -> int:
             r["kaos"] = kaos
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
 
+            if len(ds) > 1:
+                multi.append(label)
+            elif not ds and any(counts.values()):
+                # 照合で数字だけ当たったが、どの文書も MIN_DOC_CHARS に届かなかった（文書の奥だけが写るコマなど）
+                unmatched.append(f"{label}（{', '.join(f'{no}:{n}字' for no, n in counts.items() if n)}）")
             if ds:
-                meta_rows.append({
-                    "iiif_canvas_id": r["iiif_canvas_id"],
-                    "文書名": " / ".join(strip_ja(d["document_title"]) for d in ds),
-                    "和暦年月日": " / ".join(strip_ja(d["temporal"]) for d in ds),
-                    "西暦コード": " / ".join(d["ad_code"] for d in ds),
-                    "大日本古文書の号": " / ".join(d["document_no"] for d in ds),
-                    "外部リンクURL": ds[0]["url_html"],
-                    "link:古文書フルテキストデータベース": ds[0]["url_html"],
-                })
+                meta_rows.append((r["iiif_canvas_id"], ds))
 
-    cols = ["source_title", "iiif_canvas_id", "史料群名", "巻／冊名", "文書名", "和暦年月日", "西暦コード",
-            "大日本古文書の号", "外部リンクURL", "link:古文書フルテキストデータベース"]
+    # 1 コマに文書が 2 通以上あるときは、同じ項目名を文書の数だけ繰り返す（IMPORT_FORMAT §4.2。
+    # 「 / 」でつながない）。字ごとにどの文書かは決めない。照合は宛所のような共通の文言に引きずられ、
+    # 1 字ごとの判定には使えないため。「要確認」を付けて、作業する人が紙の配置を見て分ける
+    n_rep = max((len(ds) for _, ds in meta_rows), default=1)
+    fields = [
+        ("文書名", lambda d: strip_ja(d["document_title"])),
+        ("和暦年月日", lambda d: strip_ja(d["temporal"])),
+        ("西暦コード", lambda d: d["ad_code"]),
+        ("大日本古文書の号", lambda d: d["document_no"]),
+        ("外部リンクURL", lambda d: d["url_html"]),
+        ("link:古文書フルテキストデータベース", lambda d: d["url_html"]),
+    ]
+    header = ["source_title", "iiif_canvas_id", "史料群名", "巻／冊名"] + [k for k, _ in fields for _ in range(n_rep)] + ["要確認"]
     with csv_path.open("w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=cols)
-        w.writeheader()
-        w.writerow({"source_title": vol["title"], "史料群名": "島津家文書", "巻／冊名": vol["volume"]})
-        for m in meta_rows:
-            w.writerow(m)
+        w = csv.writer(f)
+        w.writerow(header)
+        w.writerow([vol["title"], "", "島津家文書", vol["volume"]] + [""] * (len(header) - 4))
+        for canvas_id, ds in meta_rows:
+            cells = [get(ds[i]) if i < len(ds) else "" for _, get in fields for i in range(n_rep)]
+            note = f"1 コマに文書が {len(ds)} 通。字ごとの文書は未確認" if len(ds) > 1 else ""
+            w.writerow(["", canvas_id, "", ""] + cells + [note])
 
     print(f"{vol['title']}: コマ {len(rows)} / 文字 {n_chars} / 花押 {n_kao}（うち人物を入れた {n_named}）/ 資料情報のあるコマ {len(meta_rows)}")
     print(f"→ {jsonl_path}\n→ {csv_path}")
+    if multi:
+        print(f"要確認（文書が 2 通以上。字を紙の配置で分ける）: {', '.join(multi)}")
+    if unmatched:
+        print(f"要確認（文書名が空。隣のコマの文書の続きでないか見る）: {', '.join(unmatched)}")
     return 0
 
 
