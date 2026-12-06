@@ -8,7 +8,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { parseFields } from '@/domain/fields';
-import { createTestRepo, seedProject } from '../testing/harness';
+import { createTestRepo, seedProject, seedUser } from '../testing/harness';
 import type { Repository } from '../types';
 
 const defs = parseFields({
@@ -46,6 +46,16 @@ describe('updateCharAttrs', () => {
     expect(chars.filter((c) => c.attrs?.語彙 === '御下文')).toHaveLength(2);
     expect(chars.every((c) => c.provenance === 'auto')).toBe(true);
     expect(chars[2].attrs).toBeNull();
+  });
+
+  it('updated_by / updated_at は動かさない (確かめた人と日を、項目を書いた人に付け替えない)', async () => {
+    const checker = await repo.updateChar(ids[0], { provenance: 'fixed' }, userId);
+    const writer = (await seedUser(repo, 'writer', '項目を書く人')).id;
+    const r = await repo.updateCharAttrs(canvasId, [ids[0]], { 語彙: '御下文' }, defs, writer);
+    expect(r!.changed[0].after).toMatchObject({ updatedBy: userId, updatedAt: checker!.updatedAt });
+    const after = (await repo.listChars(canvasId))[0];
+    expect(after.attrs).toEqual({ 語彙: '御下文' });
+    expect(after).toMatchObject({ provenance: 'fixed', updatedBy: userId, updatedAt: checker!.updatedAt });
   });
 
   it('変わらない字には書かない (既定値・空・同じ値)', async () => {

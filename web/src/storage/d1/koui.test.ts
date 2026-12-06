@@ -6,6 +6,7 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 
+import { parseFields } from '@/domain/fields';
 import type { Repository } from '../types';
 import type { FakeD1Database } from '../testing/d1-fake';
 import {
@@ -184,6 +185,21 @@ describe('前もって数えた進み具合', () => {
     const p = await repo.kouiProgress(s.project.id, 30, s.owner.id);
     expect(p.workers.map((w) => w.userId)).toEqual([other]);
     expect(p.sources[0]).toMatchObject({ checked: 1, changed: 1 });
+  });
+
+  it('項目 (attrs) だけを書いても、確かめた行は確かめた人の分のまま', async () => {
+    const ch = await firstChar(s.canvasId);
+    await repo.updateChar(ch.id, { provenance: 'fixed' }, s.owner.id);
+    const defs = parseFields({ char: [{ label: '位置', type: 'text' }] }).char;
+    await repo.updateCharAttrs(s.canvasId, [ch.id], { 位置: '1,2,3,4' }, defs, other);
+    const p = await repo.kouiProgress(s.project.id, 30, s.owner.id);
+    expect(p.workers.map((w) => w.userId)).toEqual([s.owner.id]);
+    // 字の表から数え直しても同じ (koui_tally を作り直したときに付け替わらない)
+    const direct = await db
+      .prepare(`SELECT updated_by AS u FROM chars WHERE id = ?`)
+      .bind(ch.id)
+      .first<{ u: string }>();
+    expect(direct!.u).toBe(s.owner.id);
   });
 
   it('消した字・元に戻した字は数えから外れる', async () => {
