@@ -493,7 +493,7 @@ export function createAnnotationsRepo(db: D1Database): AnnotationsRepo {
       const before = toChar(r);
       const next = mergeCharAttrs(before.attrs, patch, charFields);
       if (sameCharAttrs(before.attrs, next)) continue;
-      changed.push({ before, after: { ...before, attrs: next, updatedBy: userId, updatedAt: t } });
+      changed.push({ before, after: { ...before, attrs: next } });
       rows.push({ id: before.id, a: serializeCharAttrs(next) });
     }
     if (changed.length === 0) return { changed };
@@ -501,6 +501,9 @@ export function createAnnotationsRepo(db: D1Database): AnnotationsRepo {
     // 1 文で全部書く (字ごとに UPDATE を並べると、1 回の呼び出しで使える文の数を食う)。
     // **provenance は動かさない**: 区分や語彙を付けても読みを確かめたことにはならず、
     // fixed は再学習の正例の印だから。
+    // **updated_by / updated_at も動かさない**: 校異の「確かめた行」は、確かめた人と日を
+    // この 2 列から数える (kouiTally.ts)。項目を書いた人に付け替えると、他の人の確認が
+    // 書いた人の分になり、日付も書いた日に移る。誰が項目を書いたかは activity (char.attrs) に残る。
     //
     // コマ側は countStatements を通さない。あれは承認済みを作業中へ戻すが、
     // 項目の入力は「読みの確認」の中身を変えないので承認は外さない。
@@ -512,11 +515,10 @@ export function createAnnotationsRepo(db: D1Database): AnnotationsRepo {
         .prepare(
           `WITH v AS (SELECT json_extract(value, '$.id') AS id, json_extract(value, '$.a') AS a
                         FROM json_each(?1))
-           UPDATE chars SET attrs = (SELECT a FROM v WHERE v.id = chars.id),
-                            updated_by = ?2, updated_at = ?3
-            WHERE canvas_id = ?4 AND id IN (SELECT id FROM v)`,
+           UPDATE chars SET attrs = (SELECT a FROM v WHERE v.id = chars.id)
+            WHERE canvas_id = ?2 AND id IN (SELECT id FROM v)`,
         )
-        .bind(JSON.stringify(rows), userId, t, canvasId),
+        .bind(JSON.stringify(rows), canvasId),
       db
         .prepare('UPDATE canvases SET revision = revision + 1, updated_at = ?, updated_by = ? WHERE id = ?')
         .bind(t, userId, canvasId),
