@@ -502,6 +502,8 @@ export interface KouiClientProps {
   readOnly: boolean;
   prev: { href: string; label: string } | null;
   next: { href: string; label: string } | null;
+  /** 次の頁の紙面。【續…頁】で次の頁へ続く行 (枠なし) で「続きの頁を見る」に使う。 */
+  nextPage: { label: string; imageUrl: string; width: number } | null;
 }
 
 interface NextPeek {
@@ -526,6 +528,7 @@ export function KouiClient({
   readOnly,
   prev,
   next,
+  nextPage,
 }: KouiClientProps) {
   const [rows, setRows] = useState<Row[]>(() =>
     [...initialChars].sort((a, b) => a.readingOrder - b.readingOrder).map(toRow),
@@ -620,6 +623,19 @@ export function KouiClient({
     [rows, rowOf, sel],
   );
   const fallbackUrl = useMemo(() => proxiedImageUrl(canvas.imageUrl), [canvas.imageUrl]);
+
+  /*
+   * 「続きの頁を見る」: 校異欄が【續…頁】で次の頁へ続く行は、この頁に枠が無い (画像の位置なし)。
+   * 右の画像だけを次の頁に切り替え、もう一度押すと戻す。開く頁は変えないので、担当の札は動かない。
+   * 枠のある行へ移ったら、この頁へ戻す (その行の枠は次の頁には無いため)。
+   */
+  const [peekNext, setPeekNext] = useState(false);
+  // 描く途中で直す (effect で直すと、枠のある行を一瞬次の頁の上に出してしまう)
+  if (peekNext && current?.hasBox) setPeekNext(false);
+  const peeking = peekNext && nextPage !== null;
+  const nextFallbackUrl = useMemo(() => (nextPage ? proxiedImageUrl(nextPage.imageUrl) : null), [nextPage]);
+  const noBoxes = useMemo<ViewerBox[]>(() => [], []);
+  const noRows = useMemo<number[]>(() => [], []);
 
   useEffect(() => {
     // スマホの「1 行ずつ」表示では 1 行しか出さないため、一覧用の横スクロールを走らせない (端が隠れる原因になる)
@@ -1498,21 +1514,53 @@ export function KouiClient({
 
         <section className="k-image">
           <div className="k-pane">
-            <KouiViewer
-              imageUrl={canvas.imageUrl}
-              fallbackUrl={fallbackUrl}
-              width={canvas.width}
-              alt={`${sourceTitle} ${canvas.label} の紙面`}
-              boxes={boxes}
-              rowOf={rowOf}
-              sel={sel}
-              onPick={setSel}
-              apiRef={viewerApi}
-              hideBoxes={hideBoxes}
-            />
-            {current && !current.hasBox && (
+            {peeking && nextPage ? (
+              // 次の頁には、この頁の行の枠を重ねない (座標はこの頁のもの)
+              <KouiViewer
+                imageUrl={nextPage.imageUrl}
+                fallbackUrl={nextFallbackUrl}
+                width={nextPage.width}
+                alt={`${sourceTitle} ${nextPage.label} の紙面（続きの頁）`}
+                boxes={noBoxes}
+                rowOf={noRows}
+                sel={-1}
+                onPick={setSel}
+                apiRef={viewerApi}
+                hideBoxes={hideBoxes}
+              />
+            ) : (
+              <KouiViewer
+                imageUrl={canvas.imageUrl}
+                fallbackUrl={fallbackUrl}
+                width={canvas.width}
+                alt={`${sourceTitle} ${canvas.label} の紙面`}
+                boxes={boxes}
+                rowOf={rowOf}
+                sel={sel}
+                onPick={setSel}
+                apiRef={viewerApi}
+                hideBoxes={hideBoxes}
+              />
+            )}
+            {current && !current.hasBox && nextPage && (
+              <div className={`k-peek ${peeking ? 'k-peek-on' : ''}`}>
+                {peeking && <span className="k-peek-label">続きの頁（{nextPage.label}）を表示しています</span>}
+                <button
+                  type="button"
+                  className={`k-btn ${peeking ? 'k-btn-on' : ''}`}
+                  aria-pressed={peeking}
+                  onClick={() => setPeekNext((p) => !p)}
+                  title="校異欄が【續…頁】で次の頁へ続く行は、右の画像を次の頁に切り替えて確かめます（もう一度押すと戻ります）"
+                >
+                  {peeking ? `この頁（${canvas.label}）に戻る` : `続きの頁を見る（${nextPage.label}）`}
+                </button>
+              </div>
+            )}
+            {current && !current.hasBox && !peeking && (
               <p className="k-nobox-note">
-                この行は、紙面のどこにあるか分かっていません。近くの行から探してください。
+                この行は、紙面のどこにあるか分かっていません。
+                {nextPage ? '【續…頁】とある行は「続きの頁を見る」で次の頁を開けます。' : ''}
+                近くの行から探してください。
               </p>
             )}
           </div>

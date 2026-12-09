@@ -16,6 +16,7 @@ import type {
   CanvasesRepo,
   CheckCounts,
   CheckCountsReport,
+  NeighborCanvas,
 } from '../types';
 import { int, now, optInt, toCanvas } from './shared';
 
@@ -105,7 +106,7 @@ export function createCanvasesRepo(db: D1Database): CanvasesRepo {
    */
   async function neighborCanvases(
     canvasId: string,
-  ): Promise<{ prev: { id: string; label: string } | null; next: { id: string; label: string } | null }> {
+  ): Promise<{ prev: NeighborCanvas | null; next: NeighborCanvas | null }> {
     const cur = await db
       .prepare('SELECT source_id, sort_order, label FROM canvases WHERE id = ?')
       .bind(canvasId)
@@ -113,23 +114,25 @@ export function createCanvasesRepo(db: D1Database): CanvasesRepo {
     if (!cur) return { prev: null, next: null };
 
     // (sort_order, label) の辞書順で 1 つ前 / 1 つ後。同順位はラベルで決着する。
+    // 画像の URL と大きさも返す。校異の確認画面が「続きの頁を見る」で次の頁の紙面を出すため (1 行のまま)
+    const cols = 'id, label, image_url AS imageUrl, width, height';
     const [prev, next] = await Promise.all([
       db
         .prepare(
-          `SELECT id, label FROM canvases
+          `SELECT ${cols} FROM canvases
             WHERE source_id = ? AND (sort_order < ? OR (sort_order = ? AND label < ?))
             ORDER BY sort_order DESC, label DESC LIMIT 1`,
         )
         .bind(cur.source_id, cur.sort_order, cur.sort_order, cur.label)
-        .first<{ id: string; label: string }>(),
+        .first<NeighborCanvas>(),
       db
         .prepare(
-          `SELECT id, label FROM canvases
+          `SELECT ${cols} FROM canvases
             WHERE source_id = ? AND (sort_order > ? OR (sort_order = ? AND label > ?))
             ORDER BY sort_order, label LIMIT 1`,
         )
         .bind(cur.source_id, cur.sort_order, cur.sort_order, cur.label)
-        .first<{ id: string; label: string }>(),
+        .first<NeighborCanvas>(),
     ]);
     return { prev: prev ?? null, next: next ?? null };
   }
