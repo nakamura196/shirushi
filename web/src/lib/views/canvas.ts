@@ -60,7 +60,7 @@ export interface KouiCanvasView {
   next: CanvasLink | null;
   /**
    * 次の頁の紙面。校異欄が【續…頁】で次の頁へ続く行 (枠なし) を選んだとき、
-   * 「続きの頁を見る」で右の画像だけを切り替えるのに使う。
+   * 「続きの頁を見る」で右の画像だけを切り替えるのに使う。帖の最後の頁では次の帖の最初の頁。
    */
   nextPage: Pick<Canvas, 'label' | 'imageUrl' | 'width'> | null;
 }
@@ -100,6 +100,8 @@ export async function canvasView(a: ViewAccess & { canvas: Canvas }): Promise<Ca
         ? repo.listUnreadThreads(a.user.id, project.id, { canvasId: id })
         : Promise.resolve([]),
     ]);
+    // 帖の最後の頁なら、続きの頁は次の帖の最初の頁 (頁番号は帖をまたいで続く)。問い合わせは最後の頁でだけ増える
+    const nextPage = neighbors.next ?? (await repo.firstCanvasOfNextSource(id));
     const unreadIds = new Set(unreadThreads.map((t) => t.holdId));
     // 保留 = 行を名指しした「見てほしい」コメント。解いたものも返す (open かどうかは resolvedAt で見る)
     const visible = hideUserNames(comments, viewer.seesMembers, OUTSIDER_WORKER_LABEL);
@@ -135,9 +137,7 @@ export async function canvasView(a: ViewAccess & { canvas: Canvas }): Promise<Ca
       holds,
       prev: link(neighbors.prev),
       next: link(neighbors.next),
-      nextPage: neighbors.next
-        ? { label: neighbors.next.label, imageUrl: neighbors.next.imageUrl, width: neighbors.next.width }
-        : null,
+      nextPage: nextPage ? { label: nextPage.label, imageUrl: nextPage.imageUrl, width: nextPage.width } : null,
     };
   }
 

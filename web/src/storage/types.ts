@@ -1299,6 +1299,11 @@ export interface CanvasesRepo {
   neighborCanvases(
     canvasId: string,
   ): Promise<{ prev: NeighborCanvas | null; next: NeighborCanvas | null }>;
+  /**
+   * 次の史料 (プロジェクトの史料の並び) の最初のコマ。次の史料が無ければ null。
+   * 校異の確認で、帖の最後の頁の校異欄が次の帖の最初の頁へ続く (【續…頁】) ときに、その紙面を出すため。
+   */
+  firstCanvasOfNextSource(canvasId: string): Promise<NeighborCanvas | null>;
   /** 同じ史料で、まだ人が見ていない枠が残る次のコマ（末尾まで無ければ先頭から）。 */
   nextCanvasToCheck(canvasId: string): Promise<{ id: string; label: string } | null>;
   /** 史料 1 つのコマをページ送りで引く。総数も返す（何ページあるか出すため）。 */
