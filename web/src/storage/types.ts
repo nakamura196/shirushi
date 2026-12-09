@@ -452,6 +452,9 @@ export interface Source {
   nReview: number;
 }
 
+/** 前後のコマ。校異の確認画面は、次の頁の紙面を出すのに画像の URL と大きさも使う。 */
+export type NeighborCanvas = Pick<Canvas, 'id' | 'label' | 'imageUrl' | 'width' | 'height'>;
+
 export interface Canvas {
   id: string;
   projectId: string;
@@ -1290,12 +1293,12 @@ export interface CanvasesRepo {
     userId: string;
   }): Promise<number>;
   /**
-   * 同じ史料の前後のコマ（id とラベルだけ）。エディタの「前へ / 次へ」用。
+   * 同じ史料の前後のコマ（id・ラベル・画像の URL と大きさ）。エディタの「前へ / 次へ」用。
    * 全件を読まずに 2 行だけ返す。
    */
   neighborCanvases(
     canvasId: string,
-  ): Promise<{ prev: { id: string; label: string } | null; next: { id: string; label: string } | null }>;
+  ): Promise<{ prev: NeighborCanvas | null; next: NeighborCanvas | null }>;
   /** 同じ史料で、まだ人が見ていない枠が残る次のコマ（末尾まで無ければ先頭から）。 */
   nextCanvasToCheck(canvasId: string): Promise<{ id: string; label: string } | null>;
   /** 史料 1 つのコマをページ送りで引く。総数も返す（何ページあるか出すため）。 */

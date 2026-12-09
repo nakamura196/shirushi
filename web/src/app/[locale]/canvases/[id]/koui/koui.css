@@ -178,6 +178,28 @@
   font-size: 0.8em;
   color: var(--k-shu);
 }
+/* 「続きの頁を見る」(KouiClient)。枠の無い行を選んだときだけ、紙面の上端に出す。スマホでも出す */
+.koui .k-peek {
+  position: absolute;
+  inset: 8px 8px auto auto;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% - 16px);
+}
+.koui .k-peek .k-btn { background: var(--k-paper); box-shadow: 0 1px 3px rgb(0 0 0 / 0.15); }
+.koui .k-peek .k-btn.k-btn-on { background: var(--k-ink); color: var(--k-paper); }
+.koui .k-peek-label {
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--k-paper);
+  border: 1px dashed var(--k-shu);
+  color: var(--k-shu);
+  font-size: 0.8rem;
+}
 .koui .k-zoom { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; padding: 6px; font-size: 0.8rem; color: var(--k-muted); }
 .koui .k-zoom-hint { font-size: 0.72rem; }
 

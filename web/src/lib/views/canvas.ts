@@ -58,6 +58,11 @@ export interface KouiCanvasView {
   holds: KouiHold[];
   prev: CanvasLink | null;
   next: CanvasLink | null;
+  /**
+   * 次の頁の紙面。校異欄が【續…頁】で次の頁へ続く行 (枠なし) を選んだとき、
+   * 「続きの頁を見る」で右の画像だけを切り替えるのに使う。
+   */
+  nextPage: Pick<Canvas, 'label' | 'imageUrl' | 'width'> | null;
 }
 
 export interface EditorCanvasView {
@@ -130,6 +135,9 @@ export async function canvasView(a: ViewAccess & { canvas: Canvas }): Promise<Ca
       holds,
       prev: link(neighbors.prev),
       next: link(neighbors.next),
+      nextPage: neighbors.next
+        ? { label: neighbors.next.label, imageUrl: neighbors.next.imageUrl, width: neighbors.next.width }
+        : null,
     };
   }
 

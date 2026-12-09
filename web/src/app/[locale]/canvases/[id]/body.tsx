@@ -52,6 +52,7 @@ export async function CanvasPageBody({
         readOnly={!view.viewer.canEdit}
         prev={view.prev ? { href: href(view.prev.id), label: view.prev.label } : null}
         next={view.next ? { href: href(view.next.id), label: view.next.label } : null}
+        nextPage={view.nextPage}
       />
     );
   }
