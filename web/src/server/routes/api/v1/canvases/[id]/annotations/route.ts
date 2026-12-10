@@ -37,6 +37,7 @@ export const GET = withAuth(async (_req, ctx, route) => {
  *   chars: [{ b:[x1,y1,x2,y2], t, s, o, st, at?, attrs? }]   ← at はモデルが出した読み (省略可)
  *                                   attrs は 1 字ごとの項目 { 項目名: 値 } (省略可。書き出しと同じ形)
  *   kaos:  [{ b:[...], p, s, st, nt, ap?, m? }]      ← ap はモデルが出した人物名 (省略可)
+ *                                   attrs は領域ごとの項目 { 項目名: 値 } (省略可。定義は fields.region)
  *          m = 機械の意見 { verdict: accept|reject|uncertain, conf, reason, by, at } (省略可)
  *   inference?: { detector, recognizer, method }   ← ブラウザ推論の時だけ
  */
@@ -81,6 +82,16 @@ export const PUT = withAuth(async (req, ctx, route) => {
 
   const kaos: KaoInput[] = rawKaos.map((raw: unknown, i: number) => {
     const k = raw as Record<string, unknown>;
+    let attrs: Record<string, string> | undefined;
+    if (k.attrs !== undefined && k.attrs !== null) {
+      try {
+        const p = parseCharAttrsPatch(k.attrs, project.fields?.region ?? []);
+        attrs = Object.fromEntries(Object.entries(p).filter((e): e is [string, string] => e[1] !== null));
+      } catch (e) {
+        if (e instanceof CharAttrsError) throw new HttpError(400, `kaos[${i}]: ${e.message}`);
+        throw e;
+      }
+    }
     return {
       b: requireBox(k.b, `kaos[${i}]`),
       person: typeof k.p === 'string' ? k.p : '',
@@ -93,6 +104,7 @@ export const PUT = withAuth(async (req, ctx, route) => {
       autoPerson: typeof k.ap === 'string' ? k.ap : undefined,
       // 機械の意見 (migration 0009)。判定ではなく材料なので provenance は動かさない。
       machine: machineOf(k.m),
+      attrs,
     };
   });
 

@@ -36,3 +36,25 @@ def test_char_entry_attrs_only_sent_when_present():
     assert "attrs" not in CharEntry(b=(1, 2, 3, 4), t="花").to_api()
     d = CharEntry(b=(1, 2, 3, 4), t="花", attrs={"語彙": "御下文"}).to_api()
     assert d["attrs"] == {"語彙": "御下文"}
+
+
+def test_kao_entry_attrs_only_sent_when_present():
+    assert "attrs" not in KaoEntry(b=(1, 2, 3, 4), p="kao").to_api()
+    d = KaoEntry(b=(1, 2, 3, 4), p="kao", attrs={"人物名": "金沢貞顕"}).to_api()
+    assert d["attrs"] == {"人物名": "金沢貞顕"}
+
+
+def test_jsonl_reader_keeps_kao_attrs(tmp_path):
+    from kuzushiji_studio.formats import READERS
+
+    f = tmp_path / "in.jsonl"
+    f.write_text(
+        '{"image_url": "https://x/1.jpg", "label": "1", "width": 10, "height": 10,'
+        ' "kaos": [{"b": [1, 2, 3, 4], "p": "kao", "attrs": {"人物名": "金沢貞顕"}},'
+        ' {"b": [5, 6, 7, 8], "p": "kao"}]}\n',
+        encoding="utf-8",
+    )
+    (ci,) = READERS["jsonl"](f)
+    sent = [k.to_api() for k in ci.kaos]
+    assert sent[0]["attrs"] == {"人物名": "金沢貞顕"}
+    assert "attrs" not in sent[1]

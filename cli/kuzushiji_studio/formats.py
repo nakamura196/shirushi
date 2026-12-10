@@ -101,6 +101,7 @@ def read_jsonl(path: Path) -> list[CanvasInput]:
                 nt=k.get("nt"),
                 st=k.get("st", "imported"),
                 m=k.get("m"),
+                attrs=k.get("attrs") or None,
             )
             for k in o.get("kaos", [])
         ]
