@@ -9,9 +9,9 @@
     "test": "node --test test/core.test.mjs"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "5.20261125.1",
+    "@cloudflare/workers-types": "5.20261201.1",
     "typescript": "7.0.2",
-    "wrangler": "4.168.0"
+    "wrangler": "4.170.0"
   },
   "overrides": {
     "undici": ">=7.31.0",
