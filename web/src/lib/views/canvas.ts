@@ -100,8 +100,10 @@ export async function canvasView(a: ViewAccess & { canvas: Canvas }): Promise<Ca
         ? repo.listUnreadThreads(a.user.id, project.id, { canvasId: id })
         : Promise.resolve([]),
     ]);
-    // 帖の最後の頁なら、続きの頁は次の帖の最初の頁 (頁番号は帖をまたいで続く)。問い合わせは最後の頁でだけ増える
-    const nextPage = neighbors.next ?? (await repo.firstCanvasOfNextSource(id));
+    // On the last page of a source, the continuation is the next source's first page, since page numbers
+    // run on across sources. Only when its number is this page + 1: a gap in the data (p.1375 -> p.1381)
+    // would show the wrong page. The extra query runs only on last pages.
+    const nextPage = neighbors.next ?? continuingPage(canvas.label, await repo.firstCanvasOfNextSource(id));
     const unreadIds = new Set(unreadThreads.map((t) => t.holdId));
     // 保留 = 行を名指しした「見てほしい」コメント。解いたものも返す (open かどうかは resolvedAt で見る)
     const visible = hideUserNames(comments, viewer.seesMembers, OUTSIDER_WORKER_LABEL);
@@ -166,6 +168,20 @@ export async function canvasView(a: ViewAccess & { canvas: Canvas }): Promise<Ca
     nextToCheck: link(toCheck),
     missingCanvasFields: missingRequired(canvasDefs, deserializeMetadata(canvasMetadataRaw).metadata),
   };
+}
+
+/** The page number in a label such as "p.1375" (the last run of digits), or null. */
+export function pageNumber(label: string): number | null {
+  const m = label.match(/(\d+)(?!.*\d)/);
+  return m ? Number(m[1]) : null;
+}
+
+/** `next` only when its page number directly follows `label`'s. */
+export function continuingPage<T extends { label: string }>(label: string, next: T | null): T | null {
+  if (!next) return null;
+  const a = pageNumber(label);
+  const b = pageNumber(next.label);
+  return a !== null && b === a + 1 ? next : null;
 }
 
 function link(c: { id: string; label: string } | null | undefined): CanvasLink | null {
