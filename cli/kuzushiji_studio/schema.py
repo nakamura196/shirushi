@@ -72,6 +72,9 @@ class KaoEntry:
     nt: str | None = None
     # 機械の意見 {verdict, conf, reason, by, at} (migrations/0009)。判定ではなく材料
     m: dict | None = None
+    # Per-region field values (field name -> value; web/migrations/0026_export_profiles.sql).
+    # Left as None and not sent when the region has none, like CharEntry.attrs.
+    attrs: dict[str, str] | None = None
 
     def to_api(self) -> dict:
         d: dict = {"b": list(int_box(self.b)), "s": round3(self.s), "p": self.p, "st": self.st}
@@ -81,6 +84,8 @@ class KaoEntry:
             d["nt"] = self.nt
         if self.m:
             d["m"] = self.m
+        if self.attrs:
+            d["attrs"] = dict(self.attrs)
         return d
 
 
