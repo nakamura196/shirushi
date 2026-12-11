@@ -39,7 +39,8 @@ done
 
 SECRET=$(openssl rand -hex 24)
 OWNER=$(sqlite3 $DIR/local.db "SELECT user_id FROM project_members WHERE role='owner' LIMIT 1")
-SHIRYO_SESSION_SECRET=$SECRET node --experimental-strip-types -e "import('./src/auth/session-token.ts').then(m=>process.stdout.write(m.signSession({userId:'$OWNER',sessionVersion:0})))" 2>/dev/null >$DIR/cookie
+SV=$(sqlite3 $DIR/local.db "SELECT session_version FROM users WHERE id='$OWNER'")
+SHIRYO_SESSION_SECRET=$SECRET node --experimental-strip-types -e "import('./src/auth/session-token.ts').then(m=>process.stdout.write(m.signSession({userId:'$OWNER',sessionVersion:${SV:-0}})))" 2>/dev/null >$DIR/cookie
 print "session cookie for $OWNER in $DIR/cookie"
 
 cd $WEB/../workers/api

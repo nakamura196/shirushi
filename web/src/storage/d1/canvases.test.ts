@@ -293,18 +293,6 @@ describe('前後のコマ', () => {
     expect(await repo.neighborCanvases('no-such')).toEqual({ prev: null, next: null });
   });
 
-  it('次の史料の最初のコマ (帖の最後の頁の【續…頁】の行き先)', async () => {
-    // 後から作った史料は並びが後ろになる。その中で並びが最初のコマを返す
-    const s2 = (await repo.createSource({ projectId: project.id, title: '史料 次' })).id;
-    await seedCanvas(repo, project.id, s2, owner.id, canvasUrl('ns', 1), { sortOrder: 1, label: '2' });
-    const first = await seedCanvas(repo, project.id, s2, owner.id, canvasUrl('ns', 0), { sortOrder: 0, label: '1' });
-    const n = await repo.firstCanvasOfNextSource(ids[2]);
-    expect(n?.id).toBe(first);
-    expect(n?.imageUrl).toBe(canvasUrl('ns', 0));
-    // 最後の史料なら null
-    expect(await repo.firstCanvasOfNextSource(first)).toBeNull();
-    expect(await repo.firstCanvasOfNextSource('no-such')).toBeNull();
-  });
 });
 
 /**

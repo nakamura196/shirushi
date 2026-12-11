@@ -36,6 +36,7 @@ import {
   type Provenance,
 } from '@/storage/types';
 import { baseOf, checkSave, undoSave } from '@/domain/koui-check';
+import { continuationProblem, pageImage, pageNumber, parsePageNumber, type PageRef } from '@/domain/kouiPages';
 import {
   insertMark,
   insertShu,
@@ -69,6 +70,8 @@ interface Row {
   mark: string;
   hasBox: boolean;
   context: string;
+  /** 校異欄が【續N頁】で続く頁の番号 (attrs「続」)。無ければ空。 */
+  cont: string;
 }
 
 const statusOf = (r: Row): Status =>
@@ -120,6 +123,7 @@ function toRow(c: CharAnnotation): Row {
     mark: c.attrs?.['行'] ?? '',
     hasBox: c.attrs?.['枠'] !== 'なし',
     context: c.attrs?.['文脈'] ?? '',
+    cont: c.attrs?.['続'] ?? '',
   };
 }
 
@@ -502,8 +506,8 @@ export interface KouiClientProps {
   readOnly: boolean;
   prev: { href: string; label: string } | null;
   next: { href: string; label: string } | null;
-  /** 次の頁の紙面。【續…頁】で次の頁へ続く行 (枠なし) で「続きの頁を見る」に使う。 */
-  nextPage: { label: string; imageUrl: string; width: number } | null;
+  /** この頁と前後の頁の紙面。【續N頁】の頁 N の画像を計算するのに使う (domain/kouiPages.ts)。 */
+  pageRefs: PageRef[];
 }
 
 interface NextPeek {
@@ -528,7 +532,7 @@ export function KouiClient({
   readOnly,
   prev,
   next,
-  nextPage,
+  pageRefs,
 }: KouiClientProps) {
   const [rows, setRows] = useState<Row[]>(() =>
     [...initialChars].sort((a, b) => a.readingOrder - b.readingOrder).map(toRow),
@@ -625,15 +629,31 @@ export function KouiClient({
   const fallbackUrl = useMemo(() => proxiedImageUrl(canvas.imageUrl), [canvas.imageUrl]);
 
   /*
-   * 「続きの頁を見る」: 校異欄が【續…頁】で次の頁へ続く行は、この頁に枠が無い (画像の位置なし)。
-   * 右の画像だけを次の頁に切り替え、もう一度押すと戻す。開く頁は変えないので、担当の札は動かない。
-   * 枠のある行へ移ったら、この頁へ戻す (その行の枠は次の頁には無いため)。
+   * 「続きの頁を見る」: 校異欄が【續N頁】で別の頁へ続く行は、この頁に枠が無い (画像の位置なし)。
+   * 続きの頁 N は帖の終わりに何頁分もの続きを集めた頁で、コマとして取り込んでいない。そこで頁番号から
+   * NDL の画像を計算し (domain/kouiPages.ts)、右の画像だけを切り替える。もう一度押すと戻す。
+   * N は行の項目「続」に持つ。無い行・違う行は、確認する人が番号を入れて (直して) 行に保存する。
+   * 開く頁は変えないので、担当の札は動かない。枠のある行へ移ったら、この頁へ戻す。
    */
-  const [peekNext, setPeekNext] = useState(false);
-  // 描く途中で直す (effect で直すと、枠のある行を一瞬次の頁の上に出してしまう)
-  if (peekNext && current?.hasBox) setPeekNext(false);
-  const peeking = peekNext && nextPage !== null;
-  const nextFallbackUrl = useMemo(() => (nextPage ? proxiedImageUrl(nextPage.imageUrl) : null), [nextPage]);
+  const [peekOn, setPeekOn] = useState(false);
+  /** 番号の入力欄を開いている行と、入れかけの文字。 */
+  const [contDraft, setContDraft] = useState<{ rowId: string; text: string } | null>(null);
+  /** 保存できない人 (見るだけ・他の人の札) が入れた番号。その行でだけ使う。 */
+  const [viewedCont, setViewedCont] = useState<{ rowId: string; page: number } | null>(null);
+  const [contError, setContError] = useState<{ rowId: string; message: string } | null>(null);
+  const thisPage = pageNumber(canvas.label);
+  const showCont = !!current && (!current.hasBox || current.cont !== '');
+  // 描く途中で直す (effect で直すと、枠のある行を一瞬続きの頁の上に出してしまう)
+  if (peekOn && !showCont) setPeekOn(false);
+  const contPage = !current
+    ? null
+    : viewedCont?.rowId === current.id
+      ? viewedCont.page
+      : parsePageNumber(current.cont);
+  const contImage = useMemo(() => (contPage !== null ? pageImage(pageRefs, contPage) : null), [pageRefs, contPage]);
+  const peeking = peekOn && showCont && contImage !== null;
+  const contFallbackUrl = useMemo(() => (contImage ? proxiedImageUrl(contImage.imageUrl) : null), [contImage]);
+  const editingCont = !!current && (contDraft?.rowId === current.id || contImage === null);
   const noBoxes = useMemo<ViewerBox[]>(() => [], []);
   const noRows = useMemo<number[]>(() => [], []);
 
@@ -698,6 +718,47 @@ export function KouiClient({
     });
     return p;
   }, []);
+
+  /** 行の項目「続」(続きの頁の番号) を保存する。読みの確認には触れない (attrs だけなら出所は動かない)。 */
+  const saveCont = (r: Row, value: string) => {
+    const before = r.cont;
+    setRows((rs) => rs.map((x) => (x.id === r.id ? { ...x, cont: value } : x)));
+    const run = async () => {
+      try {
+        await hotApi.patch(`/chars/${r.id}`, { attrs: { 続: value } });
+      } catch (e) {
+        setRows((rs) => rs.map((x) => (x.id === r.id ? { ...x, cont: before } : x)));
+        setError(e instanceof ApiError ? e.message : '続きの頁の番号を保存できませんでした。通信を確かめてください');
+      }
+    };
+    const p = (pending.current.get(r.id) ?? Promise.resolve()).then(run);
+    pending.current.set(r.id, p);
+    void p.finally(() => {
+      if (pending.current.get(r.id) === p) pending.current.delete(r.id);
+    });
+  };
+  /** 入れた番号で続きの頁を開く。保存できる人なら、その行の「続」にも書く。 */
+  const submitCont = (r: Row, text: string) => {
+    const n = parsePageNumber(text);
+    const message =
+      n === null
+        ? '頁の番号を入れてください（例: 1376 または 一三七六）'
+        : (continuationProblem(thisPage, n) ??
+          (pageImage(pageRefs, n) ? null : `p.${n} の画像の場所を計算できませんでした`));
+    if (n === null || message) {
+      setContError({ rowId: r.id, message: message ?? '' });
+      return;
+    }
+    setContError(null);
+    setContDraft(null);
+    setPeekOn(true);
+    if (locked) {
+      setViewedCont({ rowId: r.id, page: n });
+    } else {
+      setViewedCont(null);
+      if (String(n) !== r.cont) saveCont(r, String(n));
+    }
+  };
 
   // --- 頁の札 ---------------------------------------------------------------------------------
   /** 最後に操作した時刻。操作が無いまま開きっぱなしの頁では、札を書き直さない (30 分で切れる)。 */
@@ -1514,13 +1575,13 @@ export function KouiClient({
 
         <section className="k-image">
           <div className="k-pane">
-            {peeking && nextPage ? (
-              // 次の頁には、この頁の行の枠を重ねない (座標はこの頁のもの)
+            {peeking && contImage ? (
+              // 続きの頁には、この頁の行の枠を重ねない (座標はこの頁のもの)
               <KouiViewer
-                imageUrl={nextPage.imageUrl}
-                fallbackUrl={nextFallbackUrl}
-                width={nextPage.width}
-                alt={`${sourceTitle} ${nextPage.label} の紙面（続きの頁）`}
+                imageUrl={contImage.imageUrl}
+                fallbackUrl={contFallbackUrl}
+                width={contImage.width}
+                alt={`${sourceTitle} ${contImage.label} の紙面（続きの頁）`}
                 boxes={noBoxes}
                 rowOf={noRows}
                 sel={-1}
@@ -1542,24 +1603,81 @@ export function KouiClient({
                 hideBoxes={hideBoxes}
               />
             )}
-            {current && !current.hasBox && nextPage && (
+            {current && showCont && (
               <div className={`k-peek ${peeking ? 'k-peek-on' : ''}`}>
-                {peeking && <span className="k-peek-label">続きの頁（{nextPage.label}）を表示しています</span>}
-                <button
-                  type="button"
-                  className={`k-btn ${peeking ? 'k-btn-on' : ''}`}
-                  aria-pressed={peeking}
-                  onClick={() => setPeekNext((p) => !p)}
-                  title="校異欄が【續…頁】で次の頁へ続く行は、右の画像を次の頁に切り替えて確かめます（もう一度押すと戻ります）"
-                >
-                  {peeking ? `この頁（${canvas.label}）に戻る` : `続きの頁を見る（${nextPage.label}）`}
-                </button>
+                {peeking && contImage && <span className="k-peek-label">続きの頁（{contImage.label}）を表示しています</span>}
+                {editingCont ? (
+                  <form
+                    className="k-cont-form"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      submitCont(current, contDraft?.rowId === current.id ? contDraft.text : '');
+                    }}
+                  >
+                    <label title="校異欄の終わりの【續N頁】の N を入れます（1376 でも 一三七六 でも構いません）">
+                      【續
+                      <input
+                        className="k-cont-input"
+                        value={contDraft?.rowId === current.id ? contDraft.text : ''}
+                        onChange={(e) => setContDraft({ rowId: current.id, text: e.target.value })}
+                        aria-label="続きの頁の番号"
+                        placeholder="一三七六"
+                        size={6}
+                      />
+                      頁】
+                    </label>
+                    <button type="submit" className="k-btn">
+                      開く
+                    </button>
+                    {contImage && (
+                      <button
+                        type="button"
+                        className="k-btn"
+                        onClick={() => {
+                          setContDraft(null);
+                          setContError(null);
+                        }}
+                      >
+                        やめる
+                      </button>
+                    )}
+                  </form>
+                ) : (
+                  contImage && (
+                    <>
+                      <button
+                        type="button"
+                        className={`k-btn ${peeking ? 'k-btn-on' : ''}`}
+                        aria-pressed={peeking}
+                        onClick={() => setPeekOn((p) => !p)}
+                        title="校異欄が【續N頁】で続く行は、右の画像を続きの頁に切り替えて確かめます（もう一度押すと戻ります）"
+                      >
+                        {peeking ? `この頁（${canvas.label}）に戻る` : `続きの頁を見る（${contImage.label}）`}
+                      </button>
+                      <button
+                        type="button"
+                        className="k-btn"
+                        onClick={() => setContDraft({ rowId: current.id, text: String(contImage.page) })}
+                        title="校異欄の【續N頁】と番号が違うときに直します"
+                      >
+                        番号を直す
+                      </button>
+                    </>
+                  )
+                )}
+                {contError?.rowId === current.id && (
+                  <span className="k-peek-label" role="alert">
+                    {contError.message}
+                  </span>
+                )}
               </div>
             )}
             {current && !current.hasBox && !peeking && (
               <p className="k-nobox-note">
                 この行は、紙面のどこにあるか分かっていません。
-                {nextPage ? '【續…頁】とある行は「続きの頁を見る」で次の頁を開けます。' : ''}
+                {contImage
+                  ? '「続きの頁を見る」で【續…頁】の頁を開けます。'
+                  : '校異欄が【續…頁】で終わる行は、右上に頁の番号を入れると続きの頁を開けます。'}
                 近くの行から探してください。
               </p>
             )}

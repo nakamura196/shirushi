@@ -11,6 +11,7 @@
 import { missingRequired, type FieldDef } from '@/domain/fields';
 import { deserializeMetadata } from '@/domain/metadata';
 import { resolveTask } from '@/domain/task';
+import type { PageRef } from '@/domain/kouiPages';
 import { OUTSIDER_WORKER_LABEL, hideUserNames } from '@/lib/worker-names';
 import type { Canvas, CharAnnotation as Char, KaoAnnotation as Kao, Project } from '@/storage/types';
 import { viewerFlags, type ViewAccess, type ViewerFlags } from './access';
@@ -59,10 +60,10 @@ export interface KouiCanvasView {
   prev: CanvasLink | null;
   next: CanvasLink | null;
   /**
-   * 次の頁の紙面。校異欄が【續…頁】で次の頁へ続く行 (枠なし) を選んだとき、
-   * 「続きの頁を見る」で右の画像だけを切り替えるのに使う。帖の最後の頁では次の帖の最初の頁。
+   * この頁と前後の頁の紙面。校異欄が【續N頁】で別の頁へ続く行で、「続きの頁を見る」が
+   * 頁 N の画像を計算するのに使う (domain/kouiPages.ts)。続きの頁はコマとして取り込んでいない。
    */
-  nextPage: Pick<Canvas, 'label' | 'imageUrl' | 'width'> | null;
+  pageRefs: PageRef[];
 }
 
 export interface EditorCanvasView {
@@ -100,10 +101,6 @@ export async function canvasView(a: ViewAccess & { canvas: Canvas }): Promise<Ca
         ? repo.listUnreadThreads(a.user.id, project.id, { canvasId: id })
         : Promise.resolve([]),
     ]);
-    // On the last page of a source, the continuation is the next source's first page, since page numbers
-    // run on across sources. Only when its number is this page + 1: a gap in the data (p.1375 -> p.1381)
-    // would show the wrong page. The extra query runs only on last pages.
-    const nextPage = neighbors.next ?? continuingPage(canvas.label, await repo.firstCanvasOfNextSource(id));
     const unreadIds = new Set(unreadThreads.map((t) => t.holdId));
     // 保留 = 行を名指しした「見てほしい」コメント。解いたものも返す (open かどうかは resolvedAt で見る)
     const visible = hideUserNames(comments, viewer.seesMembers, OUTSIDER_WORKER_LABEL);
@@ -139,7 +136,10 @@ export async function canvasView(a: ViewAccess & { canvas: Canvas }): Promise<Ca
       holds,
       prev: link(neighbors.prev),
       next: link(neighbors.next),
-      nextPage: nextPage ? { label: nextPage.label, imageUrl: nextPage.imageUrl, width: nextPage.width } : null,
+      // The neighbours have the other parity (the other half of a frame), so any page can be computed.
+      pageRefs: [canvas, neighbors.prev, neighbors.next]
+        .filter((c) => c != null)
+        .map((c) => ({ label: c.label, imageUrl: c.imageUrl, width: c.width, height: c.height })),
     };
   }
 
@@ -170,19 +170,6 @@ export async function canvasView(a: ViewAccess & { canvas: Canvas }): Promise<Ca
   };
 }
 
-/** The page number in a label such as "p.1375" (the last run of digits), or null. */
-export function pageNumber(label: string): number | null {
-  const m = label.match(/(\d+)(?!.*\d)/);
-  return m ? Number(m[1]) : null;
-}
-
-/** `next` only when its page number directly follows `label`'s. */
-export function continuingPage<T extends { label: string }>(label: string, next: T | null): T | null {
-  if (!next) return null;
-  const a = pageNumber(label);
-  const b = pageNumber(next.label);
-  return a !== null && b === a + 1 ? next : null;
-}
 
 function link(c: { id: string; label: string } | null | undefined): CanvasLink | null {
   return c ? { id: c.id, label: c.label } : null;
