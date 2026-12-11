@@ -192,6 +192,17 @@
 }
 .koui .k-peek .k-btn { background: var(--k-paper); box-shadow: 0 1px 3px rgb(0 0 0 / 0.15); }
 .koui .k-peek .k-btn.k-btn-on { background: var(--k-ink); color: var(--k-paper); }
+/* 【續N頁】の番号の入力欄。番号が無い行・番号を直すときに出す */
+.koui .k-cont-form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--k-paper);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.15);
+}
+.koui .k-cont-input { width: 6em; margin: 0 2px; font: inherit; text-align: center; }
 .koui .k-peek-label {
   padding: 4px 8px;
   border-radius: 6px;

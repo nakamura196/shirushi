@@ -145,29 +145,6 @@ export function createCanvasesRepo(db: D1Database): CanvasesRepo {
    * `sort_order, label` で、今のコマより後ろを先に探し、無ければ先頭から今のコマの手前まで。
    * `LIMIT 1` で最初の 1 枚だけ引くので、順に作業していれば数行しか読まない。
    */
-  /**
-   * 次の史料の最初のコマ。史料の並びは一覧と同じ `sort_order, created_at`、コマの並びは `sort_order, label`。
-   * 校異源氏物語は頁番号が帖をまたいで続くので、帖の最後の頁の【續…頁】は次の帖の最初の頁を指す。
-   */
-  async function firstCanvasOfNextSource(canvasId: string): Promise<NeighborCanvas | null> {
-    const row = await db
-      .prepare(
-        `SELECT c.id, c.label, c.image_url AS imageUrl, c.width, c.height FROM canvases c
-          WHERE c.source_id = (
-            SELECT s.id FROM canvases me
-              JOIN sources cur ON cur.id = me.source_id
-              JOIN sources s ON s.project_id = cur.project_id
-             WHERE me.id = ?
-               AND (s.sort_order > cur.sort_order
-                    OR (s.sort_order = cur.sort_order AND s.created_at > cur.created_at))
-             ORDER BY s.sort_order, s.created_at LIMIT 1)
-          ORDER BY c.sort_order, c.label LIMIT 1`,
-      )
-      .bind(canvasId)
-      .first<NeighborCanvas>();
-    return row ?? null;
-  }
-
   async function nextCanvasToCheck(canvasId: string): Promise<{ id: string; label: string } | null> {
     const cur = await db
       .prepare('SELECT source_id, sort_order, label FROM canvases WHERE id = ?')
@@ -478,7 +455,6 @@ export function createCanvasesRepo(db: D1Database): CanvasesRepo {
     listCanvasesPage,
     neighborCanvases,
     nextCanvasToCheck,
-    firstCanvasOfNextSource,
     listCanvasPreviews,
     firstUnapprovedCanvas,
     countChecks,
