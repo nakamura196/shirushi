@@ -1,4 +1,5 @@
 import { Link } from '@/i18n/routing';
+import { ago } from '@/lib/ago';
 import { monthly, ranking, shiftDay, streak, sum, weekStart, weekly, type Bucket, type RankRow } from '@/domain/koui-stats';
 import { BuddySvg, seededChar } from '@/components/studio/BuddySvg';
 import type { HelpRequest, KouiBuddyMember, KouiProgress, UnreadThread } from '@/storage/types';
@@ -382,17 +383,4 @@ function Rank({ rows, me }: { rows: RankRow[]; me: string | null }) {
 function Avatar({ name, picture }: { name: string; picture: string | null }) {
   if (picture) return <img className="kh-av" src={picture} alt="" referrerPolicy="no-referrer" />;
   return <span className="kh-av">{(name || '?').slice(0, 1)}</span>;
-}
-
-/**
- * 「n 分前」「n 時間前」「n 日前」。経った時間で書く。
- * 時刻 (14:05 など) にすると、どの国の時刻かで読み違える (作業者は日本の外にもいる)。
- */
-function ago(iso: string): string {
-  const m = Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / 60_000));
-  if (m < 1) return 'たった今';
-  if (m < 60) return `${m} 分前`;
-  const h = Math.floor(m / 60);
-  if (h < 24) return `${h} 時間前`;
-  return `${Math.floor(h / 24)} 日前`;
 }

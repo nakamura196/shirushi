@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 
 import { Link } from '@/i18n/routing';
+import { ago } from '@/lib/ago';
 import type { HoldSummary } from '@/storage/types';
 
 export type Filter = 'open' | 'resolved' | 'all';
@@ -13,7 +14,14 @@ const FILTERS: { key: Filter; label: string }[] = [
   { key: 'resolved', label: '解決済み' },
 ];
 
-const day = (iso: string | null) => (iso ? iso.slice(0, 10) : '');
+/** "5 日前", with the date on hover. The server and the browser may disagree by a minute, hence suppressHydrationWarning. */
+function When({ iso }: { iso: string }) {
+  return (
+    <time dateTime={iso} title={iso.slice(0, 10)} suppressHydrationWarning>
+      {ago(iso)}
+    </time>
+  );
+}
 
 /**
  * The holds grouped by source (帖), with a filter. One or two lines each; the replies are on each hold's page. Filtering happens here, not in the URL,
@@ -97,7 +105,7 @@ export function HoldsList({
   );
 }
 
-/** One line on where and how it stands, one line of the question. The whole item opens the hold's page. */
+/** One line on where it is, how it stands, who asked and when; one line of the question. The whole item opens the hold's page. */
 function HoldItem({ hold: h, projectId }: { hold: HoldSummary; projectId: string }) {
   const firstLine = h.body.split('\n').find((l) => l.trim() !== '') ?? '';
   return (
@@ -112,8 +120,9 @@ function HoldItem({ hold: h, projectId }: { hold: HoldSummary; projectId: string
             {h.resolvedAt ? '解決済み' : '未解決'}
           </span>
           <span className="kp-meta">
-            {h.replyCount > 0 ? `返信 ${h.replyCount} 件・` : ''}
-            {day(h.lastActivityAt)}
+            {h.userName || '名前なし'} さん・
+            <When iso={h.createdAt} />
+            {h.replyCount > 0 && `・返信 ${h.replyCount} 件`}
           </span>
         </span>
         <span className="kp-q">{firstLine}</span>
