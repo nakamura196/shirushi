@@ -72,6 +72,8 @@ interface Row {
   context: string;
   /** 校異欄が【續N頁】で続く頁の番号 (attrs「続」)。無ければ空。 */
   cont: string;
+  /** A reviewer reported that the box is in the wrong place (attrs「枠ずれ」= "1"). Says nothing about the reading. */
+  boxOff: boolean;
 }
 
 const statusOf = (r: Row): Status =>
@@ -124,6 +126,7 @@ function toRow(c: CharAnnotation): Row {
     hasBox: c.attrs?.['枠'] !== 'なし',
     context: c.attrs?.['文脈'] ?? '',
     cont: c.attrs?.['続'] ?? '',
+    boxOff: c.attrs?.['枠ずれ'] === '1',
   };
 }
 
@@ -719,16 +722,16 @@ export function KouiClient({
     return p;
   }, []);
 
-  /** 行の項目「続」(続きの頁の番号) を保存する。読みの確認には触れない (attrs だけなら出所は動かない)。 */
-  const saveCont = (r: Row, value: string) => {
-    const before = r.cont;
-    setRows((rs) => rs.map((x) => (x.id === r.id ? { ...x, cont: value } : x)));
+  /** Save attrs of a row only. The check of the reading is not touched (an attrs-only PATCH keeps the provenance). */
+  const saveAttrs = (r: Row, attrs: Record<string, string | null>, next: Partial<Row>, before: Partial<Row>, failed: string) => {
+    setError(null);
+    setRows((rs) => rs.map((x) => (x.id === r.id ? { ...x, ...next } : x)));
     const run = async () => {
       try {
-        await hotApi.patch(`/chars/${r.id}`, { attrs: { 続: value } });
+        await hotApi.patch(`/chars/${r.id}`, { attrs });
       } catch (e) {
-        setRows((rs) => rs.map((x) => (x.id === r.id ? { ...x, cont: before } : x)));
-        setError(e instanceof ApiError ? e.message : '続きの頁の番号を保存できませんでした。通信を確かめてください');
+        setRows((rs) => rs.map((x) => (x.id === r.id ? { ...x, ...before } : x)));
+        setError(e instanceof ApiError ? e.message : failed);
       }
     };
     const p = (pending.current.get(r.id) ?? Promise.resolve()).then(run);
@@ -737,6 +740,18 @@ export function KouiClient({
       if (pending.current.get(r.id) === p) pending.current.delete(r.id);
     });
   };
+  /** 行の項目「続」(続きの頁の番号) を保存する。 */
+  const saveCont = (r: Row, value: string) =>
+    saveAttrs(r, { 続: value }, { cont: value }, { cont: r.cont }, '続きの頁の番号を保存できませんでした。通信を確かめてください');
+  /** Report a misplaced box, or take the report back. The rows with this attr are the list of boxes to fix. */
+  const toggleBoxOff = (r: Row) =>
+    saveAttrs(
+      r,
+      { 枠ずれ: r.boxOff ? null : '1' },
+      { boxOff: !r.boxOff },
+      { boxOff: r.boxOff },
+      '枠のずれを保存できませんでした。通信を確かめてください',
+    );
   /** 入れた番号で続きの頁を開く。保存できる人なら、その行の「続」にも書く。 */
   const submitCont = (r: Row, text: string) => {
     const n = parsePageNumber(text);
@@ -1545,6 +1560,7 @@ export function KouiClient({
                     )}
                     {r.context && <Context text={r.context} />}
                     {!r.hasBox && <span className="k-nobox">画像の位置なし</span>}
+                    {r.boxOff && <span className="k-nobox">枠のずれを連絡済み</span>}
                     {holdsOf.get(r.id)?.map((h) => (
                       <span key={h.id} className="k-hold">
                         <b>保留</b> {h.body}
@@ -1670,6 +1686,19 @@ export function KouiClient({
                     {contError.message}
                   </span>
                 )}
+              </div>
+            )}
+            {current && current.hasBox && !peeking && !locked && (
+              <div className="k-boxoff">
+                <button
+                  type="button"
+                  className={`k-btn ${current.boxOff ? 'k-btn-on' : ''}`}
+                  aria-pressed={current.boxOff}
+                  onClick={() => toggleBoxOff(current)}
+                  title="赤い枠が別の場所を指しているときに押します。もう一度押すと取り消します。読みが合っていれば、✓ も押してください"
+                >
+                  枠がずれている
+                </button>
               </div>
             )}
             {current && !current.hasBox && !peeking && (
