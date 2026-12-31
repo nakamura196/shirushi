@@ -2095,6 +2095,24 @@ export interface NotesRepo {
   deleteNotesByImportBatch(batch: string): Promise<number>;
 }
 
+/** One person's visits to one canvas (canvas_views, migration 0041). */
+export interface CanvasView {
+  canvasId: string;
+  canvasLabel: string;
+  userId: string;
+  userName: string;
+  firstAt: string;
+  lastAt: string;
+  /** Number of times the canvas was opened. */
+  n: number;
+}
+
+export interface ViewsRepo {
+  recordCanvasView(projectId: string, canvasId: string, userId: string): Promise<void>;
+  /** Ordered by canvas, then person. */
+  listCanvasViews(projectId: string, limit: number, offset: number): Promise<CanvasView[]>;
+}
+
 export interface Repository
   extends UsersRepo,
     ProjectKeysRepo,
@@ -2113,5 +2131,6 @@ export interface Repository
     KouiRepo,
     GeoRepo,
     NotesRepo,
+    ViewsRepo,
     EmailSendsRepo,
     AdminRepo {}
