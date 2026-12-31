@@ -555,6 +555,21 @@ export function openApiSpec(origin: string) {
           responses: { '200': { description: 'OK' } },
         },
       },
+      '/api/v1/projects/{id}/views': {
+        parameters: [{ $ref: '#/components/parameters/Id' }],
+        get: {
+          tags: ['review'],
+          summary: '誰がどのコマを見たか',
+          description:
+            'コマと人の組ごとに 1 行 (初めて見た時刻・最後に見た時刻・開いた回数)。reviewer 以上だけ。' +
+            '記録を始める前の閲覧は残っていないので、行が無いことは「見ていない」の証明にはならない。',
+          parameters: [
+            { name: 'limit', in: 'query', schema: { type: 'integer', default: 500, maximum: 1000 } },
+            { name: 'offset', in: 'query', schema: { type: 'integer', default: 0 } },
+          ],
+          responses: { '200': { description: 'OK' }, '404': { description: 'reviewer 未満 (存在も知らせない)' } },
+        },
+      },
       '/api/v1/projects/{id}/review-queue': {
         parameters: [{ $ref: '#/components/parameters/Id' }],
         get: {
@@ -961,6 +976,17 @@ export function openApiSpec(origin: string) {
             { name: 'before', in: 'query', schema: { type: 'integer' } },
           ],
           responses: { '200': { description: 'OK' } },
+        },
+      },
+      '/api/v1/canvases/{id}/view': {
+        parameters: [{ $ref: '#/components/parameters/Id' }],
+        post: {
+          tags: ['review'],
+          summary: 'そのコマを見たことを記録する',
+          description:
+            '編集画面が、画像を数秒表示したあとに 1 回送る。直す所が無かったコマも「見た」と分かるようにするため。' +
+            'editor 以上のログイン中の人だけ。API キーでは送れない。',
+          responses: { '200': { description: 'OK' }, '403': { description: 'API キーで送った' }, '404': { description: 'editor 未満 (存在も知らせない)' } },
         },
       },
       '/api/v1/canvases/{id}/annotations': {

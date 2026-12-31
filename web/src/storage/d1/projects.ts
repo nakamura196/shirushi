@@ -340,6 +340,7 @@ export function createProjectsRepo(db: D1Database): ProjectsRepo {
       db.prepare('DELETE FROM koui_level WHERE project_id = ?').bind(id),
       db.prepare('DELETE FROM kaos WHERE project_id = ?').bind(id),
       db.prepare('DELETE FROM notes WHERE project_id = ?').bind(id),
+      db.prepare('DELETE FROM canvas_views WHERE project_id = ?').bind(id),
       db.prepare('DELETE FROM canvas_snapshots WHERE project_id = ?').bind(id),
       db.prepare('DELETE FROM canvases WHERE project_id = ?').bind(id),
       // コマの削除はトリガが記録を残す (0027)。プロジェクトごと消すなら誰も読まないので消す。

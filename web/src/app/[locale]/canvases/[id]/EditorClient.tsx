@@ -11,6 +11,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 
+import { useRecordView } from '@/editor/useRecordView';
 import { CanvasStage, type Selection, type StageApi, type Tool } from '@/editor/CanvasStage';
 import { useInference } from '@/inference/useInference';
 import type { OverlayLabels } from '@/editor/InferenceOverlay';
@@ -575,6 +576,8 @@ export function EditorClient({
   );
 
   useEffect(() => () => clearImageCache(), []);
+
+  const onImageLoad = useRecordView(canvas.id, !readOnly);
 
   // コマを切り替えたら、前のコマの取り消し履歴・隠す/ロックは引き継がない。
   // 別のコマの注記 id を指す取り消し操作が残っていても意味が無い (docs/PARALLEL_WORK.md の
@@ -2127,6 +2130,7 @@ export function EditorClient({
           style={{ '--whole-w': wholeWidth } as React.CSSProperties}
         >
           <CanvasStage
+            onImageLoad={onImageLoad}
             imageUrl={shownUrl}
             fallbackUrl={fallbackUrl}
             width={canvas.width}

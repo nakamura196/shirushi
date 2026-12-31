@@ -117,6 +117,10 @@ untouched ──edit──> in_progress ──request──> needs_review ──
 - Editing an `approved` image removes the approval. Nothing is locked, so whoever spots a mistake can fix it.
 - Editing an image that is `needs_review` keeps it in review.
 - A reviewer who sends an image back gives a reason, which is kept in the history.
+- Looking at an image is recorded too, so an image with nothing to fix can be told from one nobody opened. When
+  an editor or above has had the image on screen for about 3 seconds, the visit is saved (who, first and last time,
+  how often). Reviewers and owners can read it at `GET /api/v1/projects/{id}/views`. Having looked is not the same as having
+  finished: press "Mark as done" when an image is done.
 
 Every change is recorded. The history of an image or a project shows who changed what, with before and after
 crops for moved boxes.

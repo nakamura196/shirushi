@@ -269,6 +269,9 @@ export function createSourcesRepo(db: D1Database): SourcesRepo {
         .prepare('DELETE FROM notes WHERE canvas_id IN (SELECT id FROM canvases WHERE source_id = ?)')
         .bind(id),
       db
+        .prepare('DELETE FROM canvas_views WHERE canvas_id IN (SELECT id FROM canvases WHERE source_id = ?)')
+        .bind(id),
+      db
         .prepare('DELETE FROM koui_tally WHERE canvas_id IN (SELECT id FROM canvases WHERE source_id = ?)')
         .bind(id),
       db.prepare('DELETE FROM canvases WHERE source_id = ?').bind(id),

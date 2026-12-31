@@ -438,6 +438,13 @@ reviewer / owner による**承認**。両者を分けているのは Scripto (O
 `canvas.approve` / `canvas.unapprove` / `canvas.submit` と種類を分けて残す。
 すべて `canvas.status` に潰すと、貢献集計が「レビューした人」を数えられない。
 
+### `canvas_views` — 見たが、直さなかった
+
+`activity` に残るのは変更だけなので、「見て、直す所が無かった」と「開いていない」が区別できなかった。
+コマと人の組ごとに 1 行だけ持つ (初めて見た時刻・最後に見た時刻・回数。0041)。`activity` に混ぜないのは、
+貢献集計・「最近の作業」・通知がどれも `activity` を数えているため。
+記録を始める前の閲覧は残っていないので、行が無いことは「見ていない」の証明にはならない。
+
 ## 認可
 
 Firestore 版では `firestore.rules` に書いていたものを、サーバ側 (`web/src/auth/index.ts`

@@ -94,6 +94,8 @@ interface Props {
   onDrawn: (kind: 'char' | 'kao', box: BBox) => void;
   onMoved: (sel: Selection, box: BBox) => void;
   onApi?: (api: StageApi) => void;
+  /** The image (or its fallback) has finished loading. */
+  onImageLoad?: () => void;
   /**
    * 写真全体の側 (2 画面の小さい方) で、もう一方がいま拡大している範囲を示す枠。
    * 縮小表示では選んだ枠そのものが小さすぎて、どこを見ているのか分からないため。
@@ -715,6 +717,7 @@ export function CanvasStage(props: Props) {
           height={height}
           alt=""
           draggable={false}
+          onLoad={props.onImageLoad}
           onError={() => {
             if (fallbackUrl && src !== fallbackUrl) setSrc(fallbackUrl);
           }}

@@ -26,6 +26,7 @@ import { createAnnotationsRepo } from './d1/annotations';
 import { createCanvasesRepo } from './d1/canvases';
 import { createMetadataRepo } from './d1/metadata';
 import { createNotesRepo } from './d1/notes';
+import { createViewsRepo } from './d1/views';
 import { createNotificationsRepo } from './d1/notifications';
 import { createProjectKeysRepo } from './d1/projectKeys';
 import { createProjectsRepo } from './d1/projects';
@@ -61,6 +62,7 @@ export function createD1Repository(db: D1Database): Repository {
     ...createGeoRepo(db),
     ...createEmailSendsRepo(db),
     ...createNotesRepo(db),
+    ...createViewsRepo(db),
     ...createAdminRepo(db),
   };
 }

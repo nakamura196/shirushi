@@ -328,6 +328,7 @@ export function createCanvasesRepo(db: D1Database): CanvasesRepo {
       db.prepare('DELETE FROM chars WHERE canvas_id = ?').bind(id),
       db.prepare('DELETE FROM kaos WHERE canvas_id = ?').bind(id),
       db.prepare('DELETE FROM notes WHERE canvas_id = ?').bind(id),
+      db.prepare('DELETE FROM canvas_views WHERE canvas_id = ?').bind(id),
       db.prepare('DELETE FROM canvas_snapshots WHERE canvas_id = ?').bind(id),
       db.prepare('DELETE FROM koui_tally WHERE canvas_id = ?').bind(id),
       db.prepare('DELETE FROM canvases WHERE id = ?').bind(id),

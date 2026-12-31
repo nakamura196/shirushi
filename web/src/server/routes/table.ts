@@ -39,49 +39,51 @@ import * as r35 from './api/v1/canvases/[id]/route';
 import * as r36 from './api/v1/canvases/[id]/snapshots/[snapshotId]/route';
 import * as r37 from './api/v1/canvases/[id]/snapshots/route';
 import * as r38 from './api/v1/canvases/[id]/text/route';
-import * as r39 from './api/v1/chars/[id]/route';
-import * as r40 from './api/v1/comments/[id]/read/route';
-import * as r41 from './api/v1/comments/[id]/route';
-import * as r42 from './api/v1/geo-items/[id]/claim/route';
-import * as r43 from './api/v1/geo-items/[id]/route';
-import * as r44 from './api/v1/home/route';
-import * as r45 from './api/v1/kaos/[id]/route';
-import * as r46 from './api/v1/keys/route';
-import * as r47 from './api/v1/me/route';
-import * as r48 from './api/v1/notes/[id]/route';
-import * as r49 from './api/v1/open/route';
-import * as r50 from './api/v1/projects/[id]/activity/route';
-import * as r51 from './api/v1/projects/[id]/canvas-status/route';
-import * as r52 from './api/v1/projects/[id]/canvases/route';
-import * as r53 from './api/v1/projects/[id]/collection/route';
-import * as r54 from './api/v1/projects/[id]/export-profiles/[profileId]/pages/route';
-import * as r55 from './api/v1/projects/[id]/export/anno/route';
-import * as r56 from './api/v1/projects/[id]/export/route';
-import * as r57 from './api/v1/projects/[id]/export/rows/route';
-import * as r58 from './api/v1/projects/[id]/geo-export/route';
-import * as r59 from './api/v1/projects/[id]/geo-items/route';
-import * as r60 from './api/v1/projects/[id]/geo-next/route';
-import * as r61 from './api/v1/projects/[id]/geo-progress/route';
-import * as r62 from './api/v1/projects/[id]/help/route';
-import * as r63 from './api/v1/projects/[id]/holds/[holdId]/route';
-import * as r64 from './api/v1/projects/[id]/holds/route';
-import * as r65 from './api/v1/projects/[id]/keys/route';
-import * as r66 from './api/v1/projects/[id]/koui-fixes/route';
-import * as r67 from './api/v1/projects/[id]/koui-level/route';
-import * as r68 from './api/v1/projects/[id]/koui-next/route';
-import * as r69 from './api/v1/projects/[id]/low-confidence/route';
-import * as r70 from './api/v1/projects/[id]/members/route';
-import * as r71 from './api/v1/projects/[id]/metadata/route';
-import * as r72 from './api/v1/projects/[id]/notifications/route';
-import * as r73 from './api/v1/projects/[id]/review-queue/route';
-import * as r74 from './api/v1/projects/[id]/route';
-import * as r75 from './api/v1/projects/[id]/search/route';
-import * as r76 from './api/v1/projects/[id]/sources/order/route';
-import * as r77 from './api/v1/projects/[id]/sources/route';
-import * as r78 from './api/v1/projects/route';
-import * as r79 from './api/v1/sources/[id]/export/route';
-import * as r80 from './api/v1/sources/[id]/metadata/iiif/route';
-import * as r81 from './api/v1/sources/[id]/metadata/route';
+import * as r39 from './api/v1/canvases/[id]/view/route';
+import * as r40 from './api/v1/chars/[id]/route';
+import * as r41 from './api/v1/comments/[id]/read/route';
+import * as r42 from './api/v1/comments/[id]/route';
+import * as r43 from './api/v1/geo-items/[id]/claim/route';
+import * as r44 from './api/v1/geo-items/[id]/route';
+import * as r45 from './api/v1/home/route';
+import * as r46 from './api/v1/kaos/[id]/route';
+import * as r47 from './api/v1/keys/route';
+import * as r48 from './api/v1/me/route';
+import * as r49 from './api/v1/notes/[id]/route';
+import * as r50 from './api/v1/open/route';
+import * as r51 from './api/v1/projects/[id]/activity/route';
+import * as r52 from './api/v1/projects/[id]/canvas-status/route';
+import * as r53 from './api/v1/projects/[id]/canvases/route';
+import * as r54 from './api/v1/projects/[id]/collection/route';
+import * as r55 from './api/v1/projects/[id]/export-profiles/[profileId]/pages/route';
+import * as r56 from './api/v1/projects/[id]/export/anno/route';
+import * as r57 from './api/v1/projects/[id]/export/route';
+import * as r58 from './api/v1/projects/[id]/export/rows/route';
+import * as r59 from './api/v1/projects/[id]/geo-export/route';
+import * as r60 from './api/v1/projects/[id]/geo-items/route';
+import * as r61 from './api/v1/projects/[id]/geo-next/route';
+import * as r62 from './api/v1/projects/[id]/geo-progress/route';
+import * as r63 from './api/v1/projects/[id]/help/route';
+import * as r64 from './api/v1/projects/[id]/holds/[holdId]/route';
+import * as r65 from './api/v1/projects/[id]/holds/route';
+import * as r66 from './api/v1/projects/[id]/keys/route';
+import * as r67 from './api/v1/projects/[id]/koui-fixes/route';
+import * as r68 from './api/v1/projects/[id]/koui-level/route';
+import * as r69 from './api/v1/projects/[id]/koui-next/route';
+import * as r70 from './api/v1/projects/[id]/low-confidence/route';
+import * as r71 from './api/v1/projects/[id]/members/route';
+import * as r72 from './api/v1/projects/[id]/metadata/route';
+import * as r73 from './api/v1/projects/[id]/notifications/route';
+import * as r74 from './api/v1/projects/[id]/review-queue/route';
+import * as r75 from './api/v1/projects/[id]/route';
+import * as r76 from './api/v1/projects/[id]/search/route';
+import * as r77 from './api/v1/projects/[id]/sources/order/route';
+import * as r78 from './api/v1/projects/[id]/sources/route';
+import * as r79 from './api/v1/projects/[id]/views/route';
+import * as r80 from './api/v1/projects/route';
+import * as r81 from './api/v1/sources/[id]/export/route';
+import * as r82 from './api/v1/sources/[id]/metadata/iiif/route';
+import * as r83 from './api/v1/sources/[id]/metadata/route';
 
 export type RouteHandler = (request: Request, route: { params: Promise<Record<string, string>> }) => Promise<Response> | Response;
 
@@ -134,47 +136,49 @@ export const ROUTES: readonly RouteEntry[] = [
   { path: '/api/v1/canvases/:id/snapshots/:snapshotId', file: 'api/v1/canvases/[id]/snapshots/[snapshotId]/route.ts', methods: ["POST"], mod: r36 },
   { path: '/api/v1/canvases/:id/snapshots', file: 'api/v1/canvases/[id]/snapshots/route.ts', methods: ["GET"], mod: r37 },
   { path: '/api/v1/canvases/:id/text', file: 'api/v1/canvases/[id]/text/route.ts', methods: ["GET","PUT"], mod: r38 },
-  { path: '/api/v1/chars/:id', file: 'api/v1/chars/[id]/route.ts', methods: ["PATCH","DELETE"], mod: r39 },
-  { path: '/api/v1/comments/:id/read', file: 'api/v1/comments/[id]/read/route.ts', methods: ["POST"], mod: r40 },
-  { path: '/api/v1/comments/:id', file: 'api/v1/comments/[id]/route.ts', methods: ["PATCH","DELETE"], mod: r41 },
-  { path: '/api/v1/geo-items/:id/claim', file: 'api/v1/geo-items/[id]/claim/route.ts', methods: ["POST","DELETE"], mod: r42 },
-  { path: '/api/v1/geo-items/:id', file: 'api/v1/geo-items/[id]/route.ts', methods: ["GET","PATCH"], mod: r43 },
-  { path: '/api/v1/home', file: 'api/v1/home/route.ts', methods: ["GET"], mod: r44 },
-  { path: '/api/v1/kaos/:id', file: 'api/v1/kaos/[id]/route.ts', methods: ["PATCH","DELETE"], mod: r45 },
-  { path: '/api/v1/keys', file: 'api/v1/keys/route.ts', methods: ["GET","POST","DELETE"], mod: r46 },
-  { path: '/api/v1/me', file: 'api/v1/me/route.ts', methods: ["GET"], mod: r47 },
-  { path: '/api/v1/notes/:id', file: 'api/v1/notes/[id]/route.ts', methods: ["PATCH","DELETE"], mod: r48 },
-  { path: '/api/v1/open', file: 'api/v1/open/route.ts', methods: ["POST"], mod: r49 },
-  { path: '/api/v1/projects/:id/activity', file: 'api/v1/projects/[id]/activity/route.ts', methods: ["GET"], mod: r50 },
-  { path: '/api/v1/projects/:id/canvas-status', file: 'api/v1/projects/[id]/canvas-status/route.ts', methods: ["POST"], mod: r51 },
-  { path: '/api/v1/projects/:id/canvases', file: 'api/v1/projects/[id]/canvases/route.ts', methods: ["GET","POST"], mod: r52 },
-  { path: '/api/v1/projects/:id/collection', file: 'api/v1/projects/[id]/collection/route.ts', methods: ["POST"], mod: r53 },
-  { path: '/api/v1/projects/:id/export-profiles/:profileId/pages', file: 'api/v1/projects/[id]/export-profiles/[profileId]/pages/route.ts', methods: ["GET"], mod: r54 },
-  { path: '/api/v1/projects/:id/export/anno', file: 'api/v1/projects/[id]/export/anno/route.ts', methods: ["GET"], mod: r55 },
-  { path: '/api/v1/projects/:id/export', file: 'api/v1/projects/[id]/export/route.ts', methods: ["GET"], mod: r56 },
-  { path: '/api/v1/projects/:id/export/rows', file: 'api/v1/projects/[id]/export/rows/route.ts', methods: ["GET"], mod: r57 },
-  { path: '/api/v1/projects/:id/geo-export', file: 'api/v1/projects/[id]/geo-export/route.ts', methods: ["GET"], mod: r58 },
-  { path: '/api/v1/projects/:id/geo-items', file: 'api/v1/projects/[id]/geo-items/route.ts', methods: ["GET","POST"], mod: r59 },
-  { path: '/api/v1/projects/:id/geo-next', file: 'api/v1/projects/[id]/geo-next/route.ts', methods: ["POST"], mod: r60 },
-  { path: '/api/v1/projects/:id/geo-progress', file: 'api/v1/projects/[id]/geo-progress/route.ts', methods: ["GET"], mod: r61 },
-  { path: '/api/v1/projects/:id/help', file: 'api/v1/projects/[id]/help/route.ts', methods: ["GET"], mod: r62 },
-  { path: '/api/v1/projects/:id/holds/:holdId', file: 'api/v1/projects/[id]/holds/[holdId]/route.ts', methods: ["GET"], mod: r63 },
-  { path: '/api/v1/projects/:id/holds', file: 'api/v1/projects/[id]/holds/route.ts', methods: ["GET"], mod: r64 },
-  { path: '/api/v1/projects/:id/keys', file: 'api/v1/projects/[id]/keys/route.ts', methods: ["GET","POST","DELETE"], mod: r65 },
-  { path: '/api/v1/projects/:id/koui-fixes', file: 'api/v1/projects/[id]/koui-fixes/route.ts', methods: ["GET"], mod: r66 },
-  { path: '/api/v1/projects/:id/koui-level', file: 'api/v1/projects/[id]/koui-level/route.ts', methods: ["GET","PATCH"], mod: r67 },
-  { path: '/api/v1/projects/:id/koui-next', file: 'api/v1/projects/[id]/koui-next/route.ts', methods: ["POST"], mod: r68 },
-  { path: '/api/v1/projects/:id/low-confidence', file: 'api/v1/projects/[id]/low-confidence/route.ts', methods: ["GET"], mod: r69 },
-  { path: '/api/v1/projects/:id/members', file: 'api/v1/projects/[id]/members/route.ts', methods: ["GET","POST","DELETE"], mod: r70 },
-  { path: '/api/v1/projects/:id/metadata', file: 'api/v1/projects/[id]/metadata/route.ts', methods: ["POST"], mod: r71 },
-  { path: '/api/v1/projects/:id/notifications', file: 'api/v1/projects/[id]/notifications/route.ts', methods: ["GET","POST"], mod: r72 },
-  { path: '/api/v1/projects/:id/review-queue', file: 'api/v1/projects/[id]/review-queue/route.ts', methods: ["GET"], mod: r73 },
-  { path: '/api/v1/projects/:id', file: 'api/v1/projects/[id]/route.ts', methods: ["GET","PATCH","DELETE"], mod: r74 },
-  { path: '/api/v1/projects/:id/search', file: 'api/v1/projects/[id]/search/route.ts', methods: ["GET"], mod: r75 },
-  { path: '/api/v1/projects/:id/sources/order', file: 'api/v1/projects/[id]/sources/order/route.ts', methods: ["POST"], mod: r76 },
-  { path: '/api/v1/projects/:id/sources', file: 'api/v1/projects/[id]/sources/route.ts', methods: ["GET","POST"], mod: r77 },
-  { path: '/api/v1/projects', file: 'api/v1/projects/route.ts', methods: ["GET","POST"], mod: r78 },
-  { path: '/api/v1/sources/:id/export', file: 'api/v1/sources/[id]/export/route.ts', methods: ["GET"], mod: r79 },
-  { path: '/api/v1/sources/:id/metadata/iiif', file: 'api/v1/sources/[id]/metadata/iiif/route.ts', methods: ["POST"], mod: r80 },
-  { path: '/api/v1/sources/:id/metadata', file: 'api/v1/sources/[id]/metadata/route.ts', methods: ["GET","PUT"], mod: r81 },
+  { path: '/api/v1/canvases/:id/view', file: 'api/v1/canvases/[id]/view/route.ts', methods: ["POST"], mod: r39 },
+  { path: '/api/v1/chars/:id', file: 'api/v1/chars/[id]/route.ts', methods: ["PATCH","DELETE"], mod: r40 },
+  { path: '/api/v1/comments/:id/read', file: 'api/v1/comments/[id]/read/route.ts', methods: ["POST"], mod: r41 },
+  { path: '/api/v1/comments/:id', file: 'api/v1/comments/[id]/route.ts', methods: ["PATCH","DELETE"], mod: r42 },
+  { path: '/api/v1/geo-items/:id/claim', file: 'api/v1/geo-items/[id]/claim/route.ts', methods: ["POST","DELETE"], mod: r43 },
+  { path: '/api/v1/geo-items/:id', file: 'api/v1/geo-items/[id]/route.ts', methods: ["GET","PATCH"], mod: r44 },
+  { path: '/api/v1/home', file: 'api/v1/home/route.ts', methods: ["GET"], mod: r45 },
+  { path: '/api/v1/kaos/:id', file: 'api/v1/kaos/[id]/route.ts', methods: ["PATCH","DELETE"], mod: r46 },
+  { path: '/api/v1/keys', file: 'api/v1/keys/route.ts', methods: ["GET","POST","DELETE"], mod: r47 },
+  { path: '/api/v1/me', file: 'api/v1/me/route.ts', methods: ["GET"], mod: r48 },
+  { path: '/api/v1/notes/:id', file: 'api/v1/notes/[id]/route.ts', methods: ["PATCH","DELETE"], mod: r49 },
+  { path: '/api/v1/open', file: 'api/v1/open/route.ts', methods: ["POST"], mod: r50 },
+  { path: '/api/v1/projects/:id/activity', file: 'api/v1/projects/[id]/activity/route.ts', methods: ["GET"], mod: r51 },
+  { path: '/api/v1/projects/:id/canvas-status', file: 'api/v1/projects/[id]/canvas-status/route.ts', methods: ["POST"], mod: r52 },
+  { path: '/api/v1/projects/:id/canvases', file: 'api/v1/projects/[id]/canvases/route.ts', methods: ["GET","POST"], mod: r53 },
+  { path: '/api/v1/projects/:id/collection', file: 'api/v1/projects/[id]/collection/route.ts', methods: ["POST"], mod: r54 },
+  { path: '/api/v1/projects/:id/export-profiles/:profileId/pages', file: 'api/v1/projects/[id]/export-profiles/[profileId]/pages/route.ts', methods: ["GET"], mod: r55 },
+  { path: '/api/v1/projects/:id/export/anno', file: 'api/v1/projects/[id]/export/anno/route.ts', methods: ["GET"], mod: r56 },
+  { path: '/api/v1/projects/:id/export', file: 'api/v1/projects/[id]/export/route.ts', methods: ["GET"], mod: r57 },
+  { path: '/api/v1/projects/:id/export/rows', file: 'api/v1/projects/[id]/export/rows/route.ts', methods: ["GET"], mod: r58 },
+  { path: '/api/v1/projects/:id/geo-export', file: 'api/v1/projects/[id]/geo-export/route.ts', methods: ["GET"], mod: r59 },
+  { path: '/api/v1/projects/:id/geo-items', file: 'api/v1/projects/[id]/geo-items/route.ts', methods: ["GET","POST"], mod: r60 },
+  { path: '/api/v1/projects/:id/geo-next', file: 'api/v1/projects/[id]/geo-next/route.ts', methods: ["POST"], mod: r61 },
+  { path: '/api/v1/projects/:id/geo-progress', file: 'api/v1/projects/[id]/geo-progress/route.ts', methods: ["GET"], mod: r62 },
+  { path: '/api/v1/projects/:id/help', file: 'api/v1/projects/[id]/help/route.ts', methods: ["GET"], mod: r63 },
+  { path: '/api/v1/projects/:id/holds/:holdId', file: 'api/v1/projects/[id]/holds/[holdId]/route.ts', methods: ["GET"], mod: r64 },
+  { path: '/api/v1/projects/:id/holds', file: 'api/v1/projects/[id]/holds/route.ts', methods: ["GET"], mod: r65 },
+  { path: '/api/v1/projects/:id/keys', file: 'api/v1/projects/[id]/keys/route.ts', methods: ["GET","POST","DELETE"], mod: r66 },
+  { path: '/api/v1/projects/:id/koui-fixes', file: 'api/v1/projects/[id]/koui-fixes/route.ts', methods: ["GET"], mod: r67 },
+  { path: '/api/v1/projects/:id/koui-level', file: 'api/v1/projects/[id]/koui-level/route.ts', methods: ["GET","PATCH"], mod: r68 },
+  { path: '/api/v1/projects/:id/koui-next', file: 'api/v1/projects/[id]/koui-next/route.ts', methods: ["POST"], mod: r69 },
+  { path: '/api/v1/projects/:id/low-confidence', file: 'api/v1/projects/[id]/low-confidence/route.ts', methods: ["GET"], mod: r70 },
+  { path: '/api/v1/projects/:id/members', file: 'api/v1/projects/[id]/members/route.ts', methods: ["GET","POST","DELETE"], mod: r71 },
+  { path: '/api/v1/projects/:id/metadata', file: 'api/v1/projects/[id]/metadata/route.ts', methods: ["POST"], mod: r72 },
+  { path: '/api/v1/projects/:id/notifications', file: 'api/v1/projects/[id]/notifications/route.ts', methods: ["GET","POST"], mod: r73 },
+  { path: '/api/v1/projects/:id/review-queue', file: 'api/v1/projects/[id]/review-queue/route.ts', methods: ["GET"], mod: r74 },
+  { path: '/api/v1/projects/:id', file: 'api/v1/projects/[id]/route.ts', methods: ["GET","PATCH","DELETE"], mod: r75 },
+  { path: '/api/v1/projects/:id/search', file: 'api/v1/projects/[id]/search/route.ts', methods: ["GET"], mod: r76 },
+  { path: '/api/v1/projects/:id/sources/order', file: 'api/v1/projects/[id]/sources/order/route.ts', methods: ["POST"], mod: r77 },
+  { path: '/api/v1/projects/:id/sources', file: 'api/v1/projects/[id]/sources/route.ts', methods: ["GET","POST"], mod: r78 },
+  { path: '/api/v1/projects/:id/views', file: 'api/v1/projects/[id]/views/route.ts', methods: ["GET"], mod: r79 },
+  { path: '/api/v1/projects', file: 'api/v1/projects/route.ts', methods: ["GET","POST"], mod: r80 },
+  { path: '/api/v1/sources/:id/export', file: 'api/v1/sources/[id]/export/route.ts', methods: ["GET"], mod: r81 },
+  { path: '/api/v1/sources/:id/metadata/iiif', file: 'api/v1/sources/[id]/metadata/iiif/route.ts', methods: ["POST"], mod: r82 },
+  { path: '/api/v1/sources/:id/metadata', file: 'api/v1/sources/[id]/metadata/route.ts', methods: ["GET","PUT"], mod: r83 },
 ];
